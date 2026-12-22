@@ -56,8 +56,10 @@ Model & Task & Predicted & Actual & Delete & Over & Feasible & Missed\\\midrule
 For Qwen the same direct score authorized 224 deletions on both Delay and Alias. Violations rose from 44 to 105 as the operation changed. On Walk, 144 of 219 Qwen approvals and 153 of 244 SmolLM2 approvals exceeded the target. In total, 64.1\% of approved walk deletions failed this test.
 
 \startpage
+\input{decision-audit}
+\startpage
 \section{Why forecasts change during a walk}
-The following three analyses are exploratory. They use the same forecasts and measurements. The first locates the discrepancies between two simulated address updates and two model-driven updates. The diagnostic needs no correct answers.
+The next three analyses also use the archived measurements and are exploratory. The first locates the discrepancies between two simulated address updates and two model-driven updates. The diagnostic needs no correct answers.
 \begin{exhibit}{Simulated versus actual paths, counting each distinct model branch once. The final columns are mean absolute terms from Proposition~\ref{prop:routing}.}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
 \toprule
@@ -76,7 +78,7 @@ With eight CPU threads, generating and recording the direct probes took 94.5 sec
 The probe sweep alone queries 40 additional token positions per history, before any actual continuation. These calls are batched and can share a prefill. The 21.05\% reduction describes the retained KV payload at the deletion boundary. It excludes temporary tensors, search time and the cost of holding model weights. No inference speedup follows from this experiment.
 
 \startpage
-\section{Testing whether a deleted bit still matters}
+\section{Testing whether a deleted bit still matters}\label{sec:pairedsource}
 For a fixed layout, vary just the bit in the line about to be deleted. Retain the same initial request and external inputs. Let \(x,y\) denote the two intact terminal probabilities and \(r,s\) the corresponding probabilities after removal. We take equal weights for the two histories. Each block contributes 32 history pairs, four starting addresses and three future tasks. Averaging over priorities would give the same uniform weight on starting addresses.
 
 \begin{exhibit}{Can a reader distinguish two histories after their differing line has gone? Each row pools 384 comparisons. Blocks are numbered in presentation order.}

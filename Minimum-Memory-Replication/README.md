@@ -4,6 +4,10 @@
 
 This archive contains the source, raw observations and replication code for the research article. Open the compiled PDF first. The Lean proof development and its audit are included under `lean/`. The models are public downloads with their own licenses. Their weights are not redistributed.
 
+## Related work and the decision audit
+
+Sections 6 and 27 compare the framework with state minimization, successive refinement, risk-controlled eviction and work on preserving or erasing source information. Section 35.2 adds an exploratory decomposition of threshold failures among four allowed actions. The original protocol, raw predictions and Lean sources are unchanged. The new calculations are outside the Lean proof scope.
+
 ## Intelligent forgetting
 
 Sections 25 onward add a decision rule for the future value of information, tests on Qwen2.5-1.5B and SmolLM2-1.7B, and an optimal time to forget. Read code/forget/README.md for checkpoint verification, inference, the data dictionary and the scope of exploratory analyses. FORGETTING-PROTOCOL.md is the internal design record. The two weights are new to these studies and the families overlap. All twelve proof modules, 225 declarations including helper results, the reproducible dependency audit and the build log are under lean/.
@@ -42,6 +46,7 @@ python code/forget/merges.py
 python code/forget/waiting.py
 python code/forget/audit_options.py
 python code/forget/report.py
+python code/forget/feasibility.py
 cd paper
 python figures.py
 sh build.sh

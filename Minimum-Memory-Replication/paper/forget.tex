@@ -74,6 +74,8 @@ Our narrower question concerns transfer across operations. Suppose deleting a li
 The design has a deliberate computational disadvantage. Direct interrogation costs model passes for each candidate. It provides a reference for testing whether the information in these probes is valuable enough to justify a cheaper approximation. The tests use neither task labels nor future trajectories for fitting. The model-specific readouts themselves are part of the predictor.
 
 \startpage
+\input{cache-context}
+\startpage
 \section{Methodology for the prospective deletion test}\label{sec:delmethods}
 \subsection{Models, states and accounting}
 We used the public base checkpoints Qwen2.5-1.5B and SmolLM2-1.7B \cite{futurecards}. These specific weights were absent from the preceding experiments. Their families and the four-letter prompt format are familiar. Here \emph{unseen} describes the evaluation weights. It makes no assertion about training-set contamination or new architectures.

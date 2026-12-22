@@ -132,12 +132,12 @@ The first study checked whether a single compressed state could resume a frozen 
 
 The third study probed individual entries before deletion. Direct interrogation helped most when the future remained a delayed version of the same read. On both walks, probe attention preserved the model's probabilities better. Errors in the predicted effect persisted even when we compared the table at the address actually reached. For these tasks an improved forecaster would need to account for changes in how the same address is read.
 
-The paired source intervention offers a complementary explanation for apparently cheap deletions. Earlier entries influence later cache positions. After the original positions disappear those influences can remain measurable. A memory manager may exploit that redundancy for fidelity. A system asked to remove the influence of a fact would have to test for it separately.
+The same residual influence can be useful for recall and harmful when a record needs to be erased. KVEraser learns steering states to suppress the influence of a removed span \cite{eraser}. Yu et al.\ selectively recompute regions of the retained suffix after edits \cite{repair}. We leave the surviving states untouched and measure their sensitivity to one deleted bit. The intervention gives a behavioral test of persistence. It cannot certify that a fact has been erased from every readout.
 
 \subsection{What would count as a predictive law?}
 The decision rule is exact given its conditional costs. The bound on forecast regret requires a bound on prediction error. A small measured average error cannot certify a new history. In particular, two environments can agree on all direct probes yet assign opposite costs to the same two deletions on a future operation. If their cost vectors are \((0,1)\) and \((1,0)\), a deterministic rule that sees only the probes incurs regret one in one environment. A randomized choice of the first action with probability \(v\) incurs worst-case regret \(\max(v,1-v)\ge1/2\). A claim of useful forecasting therefore needs a reason to expect transfer, or independent evidence of it on a specified population.
 
-The sharp bounds and the empirical transfer test serve different purposes. The former identify which errors can affect a decision. The latter asks whether those errors are small enough to matter under a real reader. A claim about training cost, general intelligence or unrestricted long-form reasoning would require separate evidence.
+Ai, He and Guo find that a compressed model can retain final-answer accuracy while losing access to supporting evidence in a fixed reasoning trace \cite{faithful}. Our tests also distinguish fidelity to an existing answer from correctness. A convincing memory policy would preserve the evidence needed to support the answer as well as the answer itself.
 
 \startpage
 \section{Limitations}
@@ -152,7 +152,7 @@ First, compare a fixed schedule, a demand-only policy, attention and an interven
 
 Second, learn a cheaper forecast on disjoint training histories. Calibrate a one-sided error allowance on separate tasks, then freeze it. Measure how often the rule authorizes a deletion whose true expected cost exceeds the target. Report both that failure rate and the fraction of memory released. Abstaining on every case should earn no credit for compression.
 
-Finally, test the stopping rule in a live stream where the state changes before the clue arrives. Compare a policy that can defer once with one that can defer repeatedly. Allow retrieval as a priced third action. Charge all persistent state, including summaries stored outside the model.
+Finally, test whether the feasibility gap in Section~\ref{sec:failureaudit} grows with the number of answer-dependent steps. Hold the source, prompt length and deletion budget fixed. Compare a fixed path and an adaptive path at each depth. Include a controller that can wait for a real decoding signal \cite{deferkv,draftkv} and charge the cost of every extra step.
 
 \section{Conclusion}
 \input{conclusion}

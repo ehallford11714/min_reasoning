@@ -12,6 +12,8 @@ KVzip uses reconstruction to rank key--value pairs for reuse across queries \cit
 \subsection{Scope of the contribution}
 We put static prediction, representative replay and online execution on the same response table, with explicit assumptions about side information. The accompanying Lean development proves the finite-state results. We then solve the small finite problems exactly and compare them with byte counts from live cache interventions. The response-weighted transform below is an experimental implementation of the intuition that some directions matter more to a particular observer. Its performance is an empirical question. We make no priority claim for graph coloring, closed covers, period lower bounds or weighted low-rank approximation.
 \startpage
+\input{coding-context}
+\startpage
 \section{Methodology for a single restart}
 \subsection{Models and split}
 We explored four prompt formats on Pythia-70M. We then fixed the protocol before measuring responses on four additional public checkpoints. The test weights differ from those listed in the prior monograph. Some families overlap. The protocol file records the design internally and was not registered externally. No weight was updated. A separate calibration set was passed through each checkpoint to fit transformations in its own coordinates. Thus the method transfers across checkpoints, while the fitted matrices are model-specific.

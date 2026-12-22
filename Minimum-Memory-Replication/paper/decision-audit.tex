@@ -1,0 +1,25 @@
+\subsection{Could a different deletion have met the target?}\label{sec:failureaudit}
+A controller that ranks the blocks more accurately can still fail if every allowed deletion changes the model too much. We examined this possibility in a post hoc analysis of the recorded interventions. We kept the original threshold, forecasts and demand weights. The analysis uses no new model runs.
+
+For each history and priority, let \(d_\star=\min_a D_w(a)\) over the four single-line deletions. Let \(d_{\rm sel}\) be the measured distortion under the forecast's selection rule, averaging ties as before. Each approved deletion that fails at tolerance \(\tau\) falls into exactly one of the following cases.
+\begin{align*}
+\text{Selection error}\qquad &d_\star\le \tau < d_{\rm sel},\\
+\text{No qualifying deletion}\qquad &\tau<d_\star\le d_{\rm sel}.
+\end{align*}
+The split follows from \(d_\star\le d_{\rm sel}\). It also distinguishes the cost of a poor choice from the cost of insisting on a deletion. The minimum is taken \emph{after} averaging over possible starting addresses. Taking the minimum separately at each address would give the controller information it did not have.
+
+\begin{exhibit}{Feasibility and failure at \(\tau=0.05\). Each operation pools 256 decision profiles per model. The last two columns partition failures among approved deletions.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Feasible out of 512} & & & \multicolumn{2}{c}{Reason for failure}\\
+\cmidrule(lr){2-3}\cmidrule(l){6-7}
+Task & Count & Share & Approved & Failed & Selection & None qualified\\\midrule
+\tableinput tables/feasibility.tex
+\bottomrule\end{tabular*}
+\note{Feasible includes profiles on which the controller abstained. Each block removes four of the original 19 positions. The criterion is expected absolute probability change relative to intact inference.}
+\end{exhibit}
+
+On Alias, choosing a different block could have prevented 177 of 186 failures. On Walk, the corresponding count was 135 of 297. In the remaining 162 walk failures (54.5\%), all four deletions exceeded the threshold. This pattern appeared on both checkpoints, with 76 such failures on Qwen and 86 on SmolLM2. Across all walk profiles, 332 permitted a qualifying deletion. The controller realized 166 of these opportunities and declined 31. The other 135 were selection errors.
+
+\subsection{Implications for a controller}
+A ranking rule can address selection errors. When no candidate qualifies, the controller must instead keep the cache, consider a different operation or accept more distortion. Risk-controlled eviction \cite{controlled} provides a precedent for a fallback to full memory. Here each request profile is exhaustively evaluated using a short, fixed menu. The result leaves open what a different code, an intermediate summary or later retrieval could achieve.
