@@ -1,0 +1,38 @@
+\input{preamble}
+\begin{document}
+\color{body}
+\noindent{\sffamily\bfseries\fontsize{9.1pt}{11pt}\selectfont\color{teal}RESEARCH ARTICLE\quad / \quad PREPRINT\hfill 22 DECEMBER 2026}\par\vspace{12pt}
+\phantomsection\pdfbookmark[0]{The Minimum Memory of Reasoning}{title}
+{\raggedright\fontsize{26pt}{29pt}\selectfont\bfseries\color{ink}The Minimum Memory of Reasoning\par}
+\vspace{6pt}
+{\raggedright\sffamily\fontsize{13.3pt}{16pt}\selectfont\color{slate}Intelligent forgetting, dynamic allocation and the future value of information\par}
+\vspace{12pt}
+\noindent{\sffamily\large\bfseries kineteq.ai research}\par
+\vspace{10pt}\noindent{\color{teal}\rule{\linewidth}{1pt}}\par
+\section*{Abstract}
+\input{abstract}
+\par\vspace{5pt}
+\noindent{\sffamily\small\color{slate}\textbf{Keywords}\quad Shade Theory, intelligent forgetting, functional compression, KV cache, optimal stopping}
+\vspace{15pt}
+\section*{A motivating example}
+Consider two caches produced by GPT-2. They encode four assignments in the order M, N, O, P. Only N changes. The following probabilities refer to digit one when the only alternative is zero.
+\begin{center}
+\sffamily\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Question & Input 0010 & Input 0110 & Absolute change\\\midrule
+Value of P & 0.276 & 0.284 & 0.008\\
+\textcolor{teal}{\bfseries Value of N} & 0.351 & 0.818 & \textcolor{teal}{\bfseries 0.466}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent With a tolerance of 0.05 a single answer covers both inputs for P. When N could be asked, every reliable code must distinguish them. Section~2 describes the prompts. The example was selected for illustration. Differences are calculated before rounding.
+\startpage
+\input{sections}
+\startpage
+\input{study}
+\startpage
+\input{results}
+\startpage
+\input{back}
+\end{document}

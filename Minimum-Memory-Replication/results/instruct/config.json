@@ -1,0 +1,20 @@
+{
+  "model": "HuggingFaceTB/SmolLM-135M-Instruct",
+  "torch": "2.7.1+cpu",
+  "threads": 3,
+  "python": "3.12.16",
+  "nparam": 134515008,
+  "files": {
+    "config.json": "d89dd5a56c63ac3d2f6cea098ad8aebd94e5fc4e4060fb61cd7e0e8bd0b678bb",
+    "model.safetensors": "c1464c9ebccc6fb497aa4ccc8d74d29b33f9a9eddc4638a4575719357f532f2d",
+    "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  },
+  "head_width": 64,
+  "pca_energy": {
+    "8": 0.8091952845457148,
+    "16": 0.9523574907048267,
+    "32": 0.9972146502909063,
+    "64": 1.0
+  },
+  "fit_seconds": 7.994407358999524
+}

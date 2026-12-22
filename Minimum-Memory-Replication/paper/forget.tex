@@ -1,0 +1,118 @@
+\section{Intelligent forgetting and future value}\label{sec:value}
+A memory budget tells us how much to retain. It leaves open which entry should go. Suppose a program will read E with probability 0.7 and each of F, G and H with probability 0.1. E might be reconstructible from the other entries. A single read of G could decide every subsequent operation. A useful score must reflect both demand and the consequence of losing access.
+
+\subsection{A conditional decision problem}
+Fix a reasoning checkpoint, its available state \(s\), a finite menu \(Z\) of future inputs and a probability law \(w_t(z\mid s)\) available at the decision. A future can specify an entire stream of external instructions. Write \(p_z\) for the reference terminal probability and \(r_{az}\) for the probability after an action \(a\). The runs get the same external inputs. Each makes its own internal decisions. We suppress \(s\) and the time index below.
+
+\begin{thm}[Intelligent forgetting under a storage price]\label{thm:forget}
+For a finite nonempty action set including the keep action, the expected absolute probability distortion and an optimal action at byte price \(\lambda\ge0\) are
+\[
+ \boxed{\quad D_w(a)=\sum_{z\in Z}w_z\,|r_{az}-p_z|,\qquad
+ a^\star\in\arg\min_a\{D_w(a)+\lambda m_a\}.\quad}
+\]
+Here \(m_a\) denotes the bytes retained. Relative to keeping the full state, deleting \(b\) is weakly preferable exactly when
+\[
+ D_w(b)\le\lambda(m_{\rm keep}-m_b).
+\]
+The distortion vanishes exactly when all positive-probability readouts agree. Requiring \(D_w(b)\le\varepsilon\) for \emph{every} possible demand law is equivalent to pointwise distortion at most \(\varepsilon\).
+\end{thm}
+\begin{proof}
+A finite minimum exists. The keep action has zero distortion, so subtracting the objectives gives the threshold. Every summand is nonnegative. The sum vanishes precisely when all supported differences vanish. For the last assertion take point masses in one direction and average the pointwise inequalities in the other.
+\end{proof}
+For binary distributions, the absolute probability change is total variation. The cost values fidelity to the intact model, which may itself be wrong. With equal block sizes the price cancels between deletions. A hard capacity constraint may still prohibit keeping everything.
+
+For example, dropping a redundant entry might change the probability by 0.02 on a request with weight 0.7. Another entry might change it by 0.30 on a request with weight 0.1. With all other effects zero, the costs are 0.014 and 0.030. A frequency rule would discard the more consequential block. Such comparisons must be recomputed after an intervention if the remaining entries substitute for one another.
+
+\startpage
+\section{What can be predicted before the next question?}
+\subsection{The value of waiting}
+Let the next external observation be \(i\) with probability \(\pi_i\) and let the remaining scenarios have conditional weights \(w_{z|i}\). For a fixed earlier deletion the expected cost decomposes as \(D_t(a)=\sum_i\pi_i D_{t+1}^{(i)}(a)\), by expanding the joint sum. This updates beliefs about a fixed intervention. Deleting a block after another step may produce a different state.
+
+If knowing \(i\) permits a different choice from the same menu, the reduction in optimal expected distortion is
+\[
+ \mathcal I_t=\min_a\sum_i\pi_i D^{(i)}(a)
+           -\sum_i\pi_i\min_a D^{(i)}(a)\ \ge 0 .
+\]
+For any fixed action subtract the branch minima term by term. All differences are nonnegative. Equality holds exactly when some common action minimizes distortion in every positive-mass branch. This prices information about the future. Actual waiting can consume bytes or change the choice set.
+
+\subsection{A sharp guarantee for imperfect forecasts}
+The decision precedes the future costs. Write \(\widehat D_a\) for a forecast and \(\widehat a\) for its price-adjusted minimizer. Define \(J_a=D_w(a)+\lambda m_a\).
+
+\begin{thm}[Forecast regret]\label{thm:forecast}
+If \(|D_w(a)-\widehat D_a|\le e_a\) for every action, then
+\[
+ 0\le J_{\widehat a}-J_{a^\star}\le e_{\widehat a}+e_{a^\star}
+ \le 2\max_a e_a.
+\]
+A predicted optimum is certified when its predicted objective plus its error bound is at most every competitor's predicted objective minus that competitor's error bound.
+\end{thm}
+\begin{proof}
+Insert the two forecast objectives between the actual objectives. The forecast difference is nonpositive and the price terms are known exactly. Bounding the remaining differences proves the claim, and comparing the endpoints proves the certificate. The factor two is sharp. At equal price let two forecasts tie at \(\delta\), with true costs \(2\delta\) and zero. Selecting the first incurs regret \(2\delta\). For probabilities take \(0\le\delta\le1/2\).
+\end{proof}
+
+\subsection{What must transfer?}
+Let \(\Delta_a(z)=r_{az}-p_z\) and let \(\widehat\Delta_a\) be the signed difference on a proxy task. For a proxy prior \(v\) and \(|\widehat\Delta_a|\le1\),
+\[
+ |D_w(a)-\widehat D_v(a)|
+ \le\sum_z w_z|\Delta_a(z)-\widehat\Delta_a(z)|+\tfrac12\sum_z|w_z-v_z|.
+\]
+Apply the reverse triangle inequality under \(w\), then subtract \(1/2\) from the proxy magnitude in the remaining sum since the weights have equal mass. A shift common to both scores cancels. What matters here is stability of the deletion effect. Observing this error after a run does not supply an advance guarantee.
+
+\startpage
+\section{Related work on selective memory}\label{sec:priorforget}
+\subsection{Demand, prediction and decision loss}
+Anderson and Schooler related human retrieval to environmental patterns of demand \cite{anderson}. Still, Crutchfield and Ellison studied predictive state compression through rate--distortion theory \cite{still}. Howard's information value theory supplies the decision-theoretic reading of the gap between committing now and observing the branch first \cite{howard}. Theorems~\ref{thm:forget} and~\ref{thm:forecast} specialize standard finite decision arguments to a specific intervention. A small cost means the model will behave similarly under a stated distribution of future inputs. It says little about the original source entropy.
+
+\subsection{Choosing specific cache entries}
+H$_2$O combines heavy hitters with recency \cite{hho}. SnapKV uses an observation window to estimate which positions will matter in decoding \cite{snap}. StreamingLLM identifies unusual attention to initial tokens \cite{sink}. We retain a common header in every intervention so that deleting the first fact never removes the initial position itself. The simple attention and age controls below isolate individual features. A comparison against the full published systems would require their specific implementations and workloads.
+
+Wang et al.\ estimate importance using pseudo lookahead queries \cite{laq}. Tang et al.\ optimize long-horizon utility across attention heads \cite{lukv}, and Moschella et al.\ learn rankings from generation traces \cite{kvp}. Hwang et al.\ estimate the change in next-token distributions from candidate evictions \cite{bpkv}. Bilal et al.\ sample continuations to evaluate projected deletion effects on attention outputs \cite{lore}. These studies already address future-aware eviction. An originality claim based solely on predicting cache utility would be unwarranted.
+
+\subsection{The empirical question here}
+Our narrower question concerns transfer across operations. Suppose deleting a line barely changes the answer when we immediately read a variable. Can we predict the harm when a model later reads it through an alias, or uses an answer to choose the next address? We measure the effect of each deletion on short, direct questions, save those forecasts and then intervene on actual cache tensors before longer continuations. The finite menu allows exact averaging over possible initial requests. Exhaustive measurement also reveals the price of the unknown request separately from the cost of a poor forecast.
+
+The design has a deliberate computational disadvantage. Direct interrogation costs model passes for each candidate. It provides a reference for testing whether the information in these probes is valuable enough to justify a cheaper approximation. The tests use neither task labels nor future trajectories for fitting. The model-specific readouts themselves are part of the predictor.
+
+\startpage
+\section{Methodology for the prospective deletion test}\label{sec:delmethods}
+\subsection{Models, states and accounting}
+We used the public base checkpoints Qwen2.5-1.5B and SmolLM2-1.7B \cite{futurecards}. These specific weights were absent from the preceding experiments. Their families and the four-letter prompt format are familiar. Here \emph{unseen} describes the evaluation weights. It makes no assertion about training-set contamination or new architectures.
+
+The four layouts ABCD, EFGH, IJKL and MNOP each exhaust all 16 binary patterns. The prefix begins with \texttt{\# data} and a newline, then four assignments. Each assignment occupies four tokens. Across every layer, key and value head we remove all positions belonging to one assignment. The other computed vectors are retained, including any contextual information about the deleted entry. We continue at the original absolute rotary positions while masking causally over the compacted cache. We never refill from the original text inside a deletion branch.
+
+\begin{exhibit}{Persistent KV payload per history in KiB. Computation uses BF16 with an FP32 two-row output projection. The header stays in memory.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+Checkpoint & Layers & KV heads & Full & After & Revision\\\midrule
+Qwen2.5-1.5B & 28 & 2 & 532 & 420 & \texttt{8faed761d4}\\
+SmolLM2-1.7B & 24 & 32 & 3648 & 2880 & \texttt{effd688a12}\\
+\bottomrule\end{tabular*}
+\note{BF16 takes two bytes. Each position holds two tensors per layer with head width 128 for Qwen and 64 for SmolLM2. Removing 4 of 19 positions saves 21.05\% of the committed payload. This excludes weights, temporary probes and any controller state.}
+\end{exhibit}
+A byte is enough to record the block index or the decision to keep everything. The resulting cache is a compact tensor, although the evaluator also holds a reference state for other branches. All request scores are conditional on the two allowed digit logits. Ties select zero.
+
+\subsection{Forecasts made before the request}
+For each prefix run four direct probes such as \texttt{F=} on the intact cache and each deletion candidate. This costs 20 two-token queries per history. Let \(u_a(j)\) denote the resulting probability of one and let \(a=\varnothing\) denote the intact cache. The demand law puts 0.7 on one designated address and 0.1 on each other address. We exhaust all four designations. The selector knows the law and operation family but receives no realized start address, true answers or future scores.
+
+For delayed retrieval and aliasing the forecast is \(\sum_j w_j|u_a(j)-u_\varnothing(j)|\). For walks, start at \(j\), apply \(j\leftarrow (2j+\mathbf 1\{u_a(j)>1/2\})\bmod4\) twice and read the resulting table entry. Repeat independently for the intact table and average absolute differences. This forecasts routing using a frozen table with no later writes. Both sets of forecasts were written and hashed before the corresponding future runs.
+
+\startpage
+\section{Three ways to change the future}\label{sec:delcontrols}
+\begin{exhibit}{Example with start address F in EFGH. The new lines arrive after deletion. The controller performs address arithmetic and the model supplies each digit.}
+\begin{tabular}{@{}p{.16\linewidth}p{.43\linewidth}p{.34\linewidth}@{}}
+\toprule
+Operation & Continuation & Quantity compared\\\midrule
+Delay & Append \texttt{S=0} and \texttt{T=1}, then ask \texttt{F=}. & Probability on the original key after two distractors.\\[4pt]
+Alias & Append \texttt{W = F} and \texttt{X = W}, then ask \texttt{X=}. & Probability after two explicit references.\\[4pt]
+Walk & Start with Delay, commit the predicted digit, update the address and repeat until the third question. & Probability on the third read. The two runs can reach different keys.\\
+\bottomrule\end{tabular}
+\end{exhibit}
+\subsection{Baselines and controls}
+In the main test each policy except the revealed-address oracle must choose one block before the starting address is known. We compare uniform random deletion, the oldest or newest line, minimum sum of squared KV entries, minimum accumulated prefill attention, and minimum attention from the final position of each intact direct probe averaged under the demand law. Scores sum over all layers and heads. A frequency-only rule chooses among the three less likely starting addresses. The latter skips the contextual risk that deleting one line can change responses about another.
+
+The flat-prior control uses the same effects with all four addresses equally likely. A second control rotates the favored address by one position. For walks we also examine the unmodified direct forecast. The common-action oracle sees all future effects and must pick one deletion per history and priority. A better informed benchmark can pick separately for each starting address. Neither oracle is available at deployment.
+
+\subsection{Sampling and endpoints}
+The primary endpoint is mean absolute change from the intact terminal probability. Each history contributes four known demand profiles. Within a profile we integrate exactly over four starting addresses. Ties within \(10^{-12}\) of the minimum are averaged. We retain all profiles and all possible actions. The oracle regret is the excess mean change over the best common deletion. Accuracy compares the terminal digit to ground truth, with a walk computed independently using the true bits. Agreement compares it to the intact model's digit.
+
+The design gives 64 histories per checkpoint, 256 profile decisions per operation, and 1,280 distinct continuation branches per operation and model including intact runs. The four profiles reuse the same measured branches. The delay also supplies the first walk step. We treat these as paired finite comparisons. They provide no independent sample of 1,280 problems. The design note is an internal record without external registration.

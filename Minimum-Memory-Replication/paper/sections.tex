@@ -1,0 +1,125 @@
+\section{Introduction}\label{sec:intro}
+Suppose a model reads four assignments, each with a value of zero or one. Only after it has discarded the text does it learn which variable the user wants. Recording the answer to a known question takes one bit. Supporting every possible question takes four bits if every pattern occurs and each answer must be right. A further requirement changes the problem again. Can the model keep updating a small state as new instructions arrive?
+
+The earlier \emph{50 Shades of AI} study found that one direction aligned with a binary readout reproduced all 2,048 completed decisions in an intervention on stored vectors \cite[Sec.~37.4]{shade}. A linear score only needs the projection along its weight vector. The full model had already computed that vector. Here we move the compression point to a time before the query, then run the remaining computation.
+
+We first ask what a code must distinguish. We then ask when a machine can use that code across many updates. Finally, we estimate which entry a model can afford to lose when the next request is uncertain. Sections~\ref{sec:value}--\ref{sec:wait} derive a price for losing a distinction and a rule for waiting. Section~\ref{sec:fresults} tests the forecasts on two larger checkpoints. A theorem about an ideal code does not establish that a given transformer can use it.
+
+\subsection{Three uses of the word memory}
+Let \(X\) be a finite, nonempty set of possible histories. Let \(Q\) be the questions that can follow any history, and let \(p(x,q)\in[0,1]\) be a reference probability for one of two responses. We can choose the truth table, the scores of an existing model, or its decisions as the reference. Each choice produces a different experiment. A single deterministic encoder must commit its message before it sees the question. The decoder knows the task family, encoder and model.
+
+\begin{exhibit}{What information is available after encoding?}
+\begin{tabular}{@{}p{.22\linewidth}p{.34\linewidth}p{.365\linewidth}@{}}
+\toprule
+Contract & Decoder receives & Quantity minimized\\\midrule
+One message & Code and the entire question & Codes for an arbitrary answer table\\[3pt]
+Model restart & A decoded state and the question & Codes whose responses the given reader can produce\\[3pt]
+Online execution & Current code and one input at a time & States including every persistent counter or clock\\
+\bottomrule
+\end{tabular}
+\note{For the first two contracts we charge a fixed-length message. For the third we charge the largest state alphabet. All three allow fixed program text at no per-instance charge.}
+\end{exhibit}
+
+\subsection{Accounting boundary}
+One of \(k\) shared codewords costs \(\lceil\log_2 k\rceil\) bits per instance. If the codebook occupies \(S\) bytes and \(N\) independent requests each retain \(b\) bytes, the stored total is \(S+Nb\) before allocator overhead. A raw implementation using \(u>b\) bytes per request and no extra dictionary is larger only if \(N>S/(u-b)\). We keep response bits, physically stored tensors, transient working memory and elapsed time separate.
+
+\startpage
+\section{The exact one-message cost}
+Fix tolerance \(\varepsilon\ge0\). Join two histories in \(G_\varepsilon(p)\) when some common question forces a distinction.
+\begin{equation}\label{eq:edge}
+ x\sim y \quad\Longleftrightarrow\quad
+ \exists q\in Q,\quad |p(x,q)-p(y,q)|>2\varepsilon .
+\end{equation}
+The strict inequality matters. At equality the two closed intervals of acceptable answers touch. This is a graph of observed responses. It requires neither a hidden representation metric nor access to every possible scalar task on that representation.
+
+\begin{thm}[Fixed-length memory]\label{thm:static}
+There are a map \(c:X\to\{1,\ldots,k\}\) and a reader \(r\) with
+\( |r(c(x),q)-p(x,q)|\le\varepsilon\) for all \(x,q\) if and only if \(k\ge \chi(G_\varepsilon(p))\).
+Thus
+\begin{equation}\label{eq:bit}
+ B_{\rm static}(p,\varepsilon)=\left\lceil\log_2\chi(G_\varepsilon(p))\right\rceil .
+\end{equation}
+\end{thm}
+\begin{proof}
+If two inputs receive the same message, the triangle inequality through their common answer bounds their difference by \(2\varepsilon\) at each question. This makes the code a proper coloring. Conversely, for each nonempty color class \(A\) set
+\[
+ r(A,q)=\tfrac12\bigl(\min_{x\in A}p(x,q)+\max_{x\in A}p(x,q)\bigr).
+\]
+The two extremes differ by at most \(2\varepsilon\). The midpoint is a valid probability within tolerance of every row. Give unused colors any value in the unit interval. A \(b\)-bit message can index \(2^b\) such colors.
+\end{proof}
+
+A clique of size \(s\) certifies at least \(\lceil\log_2 s\rceil\) bits. At zero tolerance the answer is the number of distinct rows, measured in bits. At \(\varepsilon\ge 1/2\), the constant reader \(1/2\) costs zero bits. Expanding the question menu can only raise the minimum. Increasing the tolerance can only lower it.
+
+\begin{cor}[Withholding the question]\label{cor:index}
+For deterministic binary truth and \(0\le\varepsilon<1/2\), the number of required symbols equals the number of distinct Boolean answer rows. For all \(M\)-bit strings with a query asking for a single coordinate, withholding the index costs \(M\) bits. Announcing a subset of \(m\) possible coordinates before encoding reduces the cost to \(m\) bits. Repetitions of those coordinates add no cost.
+\end{cor}
+\begin{proof}
+Different rows disagree by one somewhere, so they conflict. Equal rows can share a message. Each of the \(2^m\) assignments to the allowed coordinates occurs.
+\end{proof}
+This worst-case result needs support of all patterns, regardless of their frequencies. The bit count can fall if the model already ignores a variable. A small cost for imitating the model might therefore diagnose a failure.
+
+\subsection{The opening example}
+In a GPT-2 test prefix the four values of M, N, O and P were \texttt{0010}. Flipping only N produced \texttt{0110}. For the suffix \texttt{\# P=} the probability of one moved from 0.276 to 0.284. For \texttt{\# N=} it moved from 0.351 to 0.818. For the first question, the best shared response has error only 0.0041. For the second, even the best shared response has error 0.2331. The two responses therefore induce different graphs at tolerance 0.05.
+\startpage
+\section{When the reader is a frozen model}
+An arbitrary midpoint may have no realization in a neural network. Let \(Y\) be the allowed restart states, and \(t(y,q)\) the response of the fixed reader. The encoder chooses one state from a shared list before the question arrives. Define \(R_\varepsilon(p,t)\) as the smallest list length, taking infinity when no list works.
+
+\begin{thm}[Realizable answers]\label{thm:replay}
+\(R_\varepsilon(p,t)\) is the least number of radius-\(\varepsilon\) closed balls in uniform response distance, centered at rows \(t(y,\cdot)\), that cover all the rows of \(p\). In particular, when replay is restricted to original states,
+\begin{equation}\label{eq:sandwich}
+ \chi(G_\varepsilon(p))\ \le\ R_\varepsilon(p,p)\ \le\ \chi(G_{\varepsilon/2}(p)).
+\end{equation}
+\end{thm}
+\begin{proof}
+A feasible list covers every row by its assigned center. A cover gives a code by choosing any containing ball for each row. Every such code induces an unrestricted reader, proving the lower bound. At half tolerance, each color class has diameter at most \(\varepsilon\), so any one of its members covers that class.
+\end{proof}
+
+\subsection{An arbitrarily large penalty for replay}
+Take \(X=Q=\{1,\ldots,n\}\) and \(0<\varepsilon\le1/2\). Set \(p(x,q)=2\varepsilon\) when \(x=q\), zero elsewhere. A decoder that always returns \(\varepsilon\) needs just one symbol. Every pair of actual rows is \(2\varepsilon\) apart. An encoder restricted to the original rows must retain all \(n\) symbols. A learned synthetic state capable of realizing the midpoint could eliminate this penalty. Consequently a library of observed caches gives an upper bound for readers that can also use synthetic caches.
+
+\subsection{What can transfer to a new question format?}
+Let \(p'\) refer to a second rendering of the same questions and suppose
+\(\sup_{x,q}|p'(x,q)-p(x,q)|\le\delta\). A reader for \(p\) at tolerance \(\varepsilon\) also works for \(p'\) at \(\varepsilon+\delta\) if it returns the old scores. When the representative row \(a(x)\) is fixed but the model processes the new wording, both responses can change:
+\begin{equation}\label{eq:transfer}
+ |p'(x,q)-p'(a(x),q)|\le \delta+\varepsilon+\delta .
+\end{equation}
+This follows by inserting \(p(x,q)\) and \(p(a(x),q)\) between the endpoints. The bound needs independent control of \(\delta\) to forecast transfer. We measure it retrospectively.
+
+If the reference score lies further than \(\varepsilon\) from \(1/2\), every approximation at error at most \(\varepsilon\) preserves the binary choice. Near the decision boundary, small probability changes may flip the answer. Conversely, agreement in sign leaves the probability error largely unconstrained.
+
+\startpage
+\section{Memory for continuing computation}
+Let \(T:X\times A\to X\) be deterministic, with output \(h:X\to\mathbb R\). Write \(T_w x\) for applying all letters of a finite word \(w\) in order. The empty word is allowed. For this section the response row is \(p(x,w)=h(T_w x)\). A static reader sees \(w\) as one question. An online reader receives each letter once, updates a symbol by \(U:C\times A\to C\), and must be able to report \(g(c)\) after every prefix. Its encoder \(e:X\to C\) supplies only the initial state. It has no external clock.
+
+\begin{thm}[Online memory]\label{thm:online}
+A deterministic online reader with at most \(k\) states attains uniform error \(\varepsilon\) for all initial states and words if and only if there is a cover \(B_1,\ldots,B_k\) of \(X\) satisfying
+\begin{align}
+ |h(x)-h(y)|&\le2\varepsilon &&(x,y\in B_i),\\
+ T_a(B_i)&\subseteq B_j &&\text{for some }j=j(i,a)\text{ for every }i,a .
+\end{align}
+Overlaps and empty sets are allowed. If the code must always equal the encoding of the current original state, the sets must form a partition after empty sets are removed.
+\end{thm}
+\begin{proof}
+For each machine state \(i\), collect all original states that occur paired with \(i\) after starting from any initial state and reading any word. Empty words ensure coverage. A common machine output gives the first condition. Appending a letter gives the second. Conversely, initialize in a containing set, move to a containing successor and output the midpoint of the current set's output range. Induction on the word keeps the true state in that set. In the consistent case \(e(T_a x)=U(e(x),a)\), the nonempty fibers of \(e\) have the stated properties. A partition in turn supplies such an encoding.
+\end{proof}
+Write \(K_{\rm online}\) for this minimum and \(K_{\rm stable}\) for the consistent version. Then
+\begin{equation}\label{eq:hierarchy}
+ \chi(G_\varepsilon(p))\ \le\ K_{\rm online}\ \le\ K_{\rm stable}.
+\end{equation}
+The first inequality follows by letting a static decoder simulate the online machine from the message. The second follows by allowing overlap. At zero tolerance identical future rows form a stable partition, since prepending a common input cannot distinguish equal rows. All three minima then coincide.
+
+\subsection{Why a cover may beat a partition}
+Consider outputs \(0,1/2,1\) and a single input that exchanges the endpoints, fixing the middle. At \(\varepsilon=1/4\), the two sets \(\{0,1/2\}\) and \(\{1/2,1\}\) can exchange on every tick. One set cannot span both endpoints. In a stable partition, merging the middle with either endpoint forces it to merge with the other after a tick. Three colors are necessary and sufficient.
+
+\startpage
+\section{One bit for answers, many bits to run}
+\begin{thm}[Cyclic separation]\label{thm:cycle}
+For every integer \(d\ge1\) there is a unary deterministic system with \(2^d\) states such that, at tolerance \(1/4\), a static message costs one bit, whereas an online machine needs \(d\) bits. The latter lower bound holds even when the only initial phase is zero.
+\end{thm}
+\begin{proof}
+Take a cycle of length \(n=2^d\) with one-step advance. Its output is zero at phase zero, one at phase \(n/2\), and \(1/2\) elsewhere. Two starting phases conflict exactly when they are antipodes. Indeed, only zero and one differ by more than \(1/2\), and a rotation preserves separation. The graph is a matching, colored by the two half-cycles. At least two colors are necessary.
+
+Suppose the online run from phase zero repeats a machine state at times \(i<j<n\). From time \(i\) onward, \(s=j-i\) is a period. Some positive multiple \(ms\) equals \(n/2\) modulo \(n\). To see this write \(s=2^v u\) with \(u\) odd and take \(m=2^{d-1-v}\). At times \(n\) and \(n+ms\) the machine has the same state but owes outputs zero and one. No common answer works. Storing the phase meets the bound.
+\end{proof}
+\fig{cycle}{Eight phases. On the left, one bit distinguishes the ends of every dashed conflict edge. On the right, following the arrows requires eight online states. The clock is part of the machine.}{fig:cycle}
+The static reader is allowed to inspect the entire future word, including its length, with no workspace charge. The online reader must remember time internally. Both costs in the comparison allow every initial phase. Restricting the initial phase to zero would also reduce the static cost to zero. This example adapts a unary promise problem of Ambainis and Yakaryılmaz \cite{unary}. The power-of-two period obstruction is classical. Here it distinguishes two interpretations of the memory of a single scalar response family.

@@ -1,0 +1,14 @@
+{
+  "checkpoint": "EleutherAI/gpt-neo-125m",
+  "revision": "21def0189f5705e2521767faed922f1f15e7d7db",
+  "threads": 3,
+  "parameters": 125198592,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.53.2",
+  "python": "3.12.16",
+  "files": {
+    "config.json": "dace197ce91788731063527367b0a6766d7d3a4ab72c671fabf16dbbf9037e16",
+    "model.safetensors": "52738cbfb54e25a232598242f60ef19ee193d36090b98fe649b10c02724b3521",
+    "tokenizer.json": "f6ed3d307010c244c22aeffbde05f419cf277c23e64cf98b673cac5449cfeff5"
+  }
+}

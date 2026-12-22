@@ -1,0 +1,28 @@
+\section{When has a fact actually been forgotten?}\label{sec:merge}
+Removing a line of the cache can leave later positions sensitive to its content. A second test asks what fidelity is possible if the system really loses the distinction between two histories. This connects the expected value of a future read to the earlier worst-case conflict graph.
+
+\subsection{A sharp cost for losing one distinction}
+Let two histories have reference probabilities \(x_z,y_z\) and nonnegative joint masses \(a_z,b_z\) for each external request \(z\). Allow a separate scalar reader for every request. A compressed reader produces \(r_z,s_z\) on the two histories. Its loss on this pair is
+\[
+ L=\sum_z \big(a_z|x_z-r_z|+b_z|y_z-s_z|\big).
+\]
+A common code with deterministic decoding forces \(r_z=s_z\). A weaker restriction permits separation up to a specified \(c_z\ge0\).
+
+\begin{thm}[Complete and partial forgetting]\label{thm:merge}
+Write \(m_z=\min(a_z,b_z)\) and \(v_+=\max(v,0)\). Under the sole restriction \(|r_z-s_z|\le c_z\) the least possible loss is
+\[
+ \boxed{\quad L_{\min}(c)=\sum_z m_z\big(|x_z-y_z|-c_z\big)_+ .\quad}
+\]
+In particular exact merging costs \(\sum_z m_z |x_z-y_z|\). This is zero exactly when the reference responses agree on the overlap of the two request supports.
+\end{thm}
+\begin{proof}
+For each request, lower bound both weights by \(m_z\). The triangle inequality gives \(|x_z-r_z|+|y_z-s_z|\ge |x_z-y_z|-c_z\). Nonnegativity gives the positive part. If \(a_z\ge b_z\), retain \(r_z=x_z\) and project \(y_z\) onto \([x_z-c_z,x_z+c_z]\) to obtain \(s_z\). This attains the bound and preserves the probability range. Exchange the histories when \(b_z>a_z\). The support statement follows term by term.
+\end{proof}
+
+\subsection{Implications for a fixed reader}
+If the merged code must always replay the first history, the excess over the common-reader optimum is \(\sum_z (b_z-a_z)_+|x_z-y_z|\). With equally likely histories and identical demand \(w\), the complete merge price is half the mean absolute response difference. For any observed pair of outputs the sharper diagnostic
+\[
+ L\ \ge\ \sum_z m_z\big|(x_z-y_z)-(r_z-s_z)\big|\ \ge\
+ L_{\min}\big((|r_z-s_z|)_z\big)
+\]
+follows by subtracting the two errors and applying the triangle inequality. The signed term detects reversal of the distinction even when its magnitude survives. These bounds apply to a pair with a common external request. They cannot be summed over overlapping pairs as though they were independent losses.

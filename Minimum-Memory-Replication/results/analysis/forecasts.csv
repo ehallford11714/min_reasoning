@@ -1,0 +1,16 @@
+model,method,cal,energy,constant,test,test_max
+pilot,pca,16,32,16,64,64
+pilot,shade,8,32,16,64,64
+pilot,random,64,32,16,64,64
+gpt,pca,16,32,16,64,64
+gpt,shade,8,32,16,64,64
+gpt,random,64,32,16,64,64
+instruct,pca,32,32,16,64,64
+instruct,shade,16,32,16,64,64
+instruct,random,64,32,16,64,64
+base,pca,16,32,16,64,64
+base,shade,16,32,16,64,64
+base,random,64,32,16,64,64
+coder,pca,16,32,16,64,64
+coder,shade,8,32,16,64,64
+coder,random,64,32,16,64,64

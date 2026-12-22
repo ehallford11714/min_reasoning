@@ -1,0 +1,38 @@
+[
+  {
+    "codec": "native",
+    "n": 128,
+    "max_abs": 0.0,
+    "decision_flips": 0
+  },
+  {
+    "codec": "shade16",
+    "n": 128,
+    "max_abs": 0.0,
+    "decision_flips": 0
+  },
+  {
+    "codec": "pca16",
+    "n": 128,
+    "max_abs": 0.0,
+    "decision_flips": 0
+  },
+  {
+    "codec": "quant4",
+    "n": 128,
+    "max_abs": 0.0,
+    "decision_flips": 0
+  },
+  {
+    "codec": "quant8",
+    "n": 128,
+    "max_abs": 0.0,
+    "decision_flips": 0
+  },
+  {
+    "codec": "recon4",
+    "n": 128,
+    "max_abs": 0.0,
+    "decision_flips": 0
+  }
+]

@@ -1,0 +1,118 @@
+\section{Results of the deletion test}\label{sec:fresults}
+Relative to random deletion, the forecast reduced mean probability change by 30.3\% on Qwen and 36.4\% on SmolLM2 for Delay. Gains were smaller on Alias (11.3\% and 7.2\%) and Walk (10.8\% and 13.1\%). Against probe attention the forecast won three of six comparisons. Attention won both walks.
+\fig{fforecast}{Lower values mean that the deletion better preserved the intact probability.}{fig:forecast}
+
+\begin{exhibit}{Mean absolute probability change over 256 decision profiles. All methods remove four positions.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{SmolLM2-1.7B}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Rule & Delay & Alias & Walk & Delay & Alias & Walk\\\midrule
+\tableinput tables/ffull.tex
+\bottomrule\end{tabular*}
+\note{Direct probe and Forecast agree by construction on Delay and Alias. On Walk only Forecast simulates the two transitions. The final two rows are hindsight comparisons. The last also sees the realized start.}
+\end{exhibit}
+The forecast beat random deletion in 20 of 24 layout averages. All six advantages survived omitting any single layout. Qwen's walk comparison with probe attention changed sign under some omissions.
+
+\startpage
+\section{Predicting amounts and ranking choices}
+The predictor ordered about two-thirds of candidate pairs correctly on Delay. On Alias a flat prior slightly outperformed the true prior on both models. On Walk its scores became particularly misleading near zero. In the lowest forecast bin, the mean predicted and observed costs were 0.012 and 0.121 for Qwen, and 0.008 and 0.088 for SmolLM2. The highest bin overestimated cost on both models. A common additive correction cannot account for both errors.
+\fig{fcal}{Predicted and observed effects on all four candidates. Each point averages 128 entries ordered by forecast within a model and task. Points above the diagonal indicate underestimation. The bins share histories.}{fig:cal}
+\begin{exhibit}{Ordering and final answers for the forecast rule. The last column is excess mean absolute change above the best common action.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Fidelity diagnostics (\%)} & \multicolumn{2}{c}{Accuracy (\%)} &\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Model & Task & Rank & Optimal & Flips & Full & Reduced & Regret\\\midrule
+\tableinput tables/fidelity.tex
+\bottomrule\end{tabular*}
+\note{Rank is the share of correctly ordered deletion pairs, excluding measured ties and giving half credit to forecast ties. Optimal counts selection of a minimum-cost deletion, splitting credit for ties. Flips compares terminal digits to intact inference. Accuracy compares them to the true terminal digit.}
+\end{exhibit}
+\subsection{Do preserved probabilities imply successful reasoning?}
+Terminal accuracy fell in all six conditions. On Walk, Qwen fell from 89.1\% to 76.2\% and SmolLM2 from 79.7\% to 65.3\%. These tasks use a constrained binary readout. The forecast never sees the gold answers and minimizes change from a potentially incorrect reference. Its positive result is narrower than a gain in accuracy. Given that one block must go, it usually preserves probabilities better on average than choosing a block uniformly.
+
+\startpage
+\section{Uncertainty in the decision to delete}
+\begin{exhibit}{Two distinct costs of deciding before the request. All quantities except Clear are in absolute probability units.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Model & Task & Mean error & Mean \(\delta\) & Clear & Regret & Start value\\\midrule
+\tableinput tables/fdetail.tex
+\bottomrule\end{tabular*}
+\note{Mean error averages \(|\widehat D-D|\) over all 1,024 candidates. Within a decision \(\delta\) is the maximum of four such errors. Clear counts cases out of 256 where the two best estimates differ by more than \(2\delta+10^{-12}\). Start value is the best common cost minus the cost with the starting address revealed.}
+\end{exhibit}
+There are two ways to lower distortion. A better predictor can close the regret gap without further information about the request. Learning the starting address in advance can additionally recover its start value. On Qwen's walk the first gap was 0.0873 and the second 0.0274. Even perfect advance address information has limited value if the controller misjudges the losses within each branch. Only one of 1,536 decisions passed the Clear test. Even with access to all measured errors this sufficient condition rarely certified a choice.
+
+\subsection{What happens if keeping everything is allowed?}
+Price the four released slots at 0.05 probability units in total. Theorem~\ref{thm:forget} permits a comparison with keeping all 19 slots. Apply the release rule to the predicted cost and compare the decision to the measured conditional mean. This price is a design choice. It has no conversion to dollars or inference time.
+\begin{exhibit}{Optional deletion at a forecast threshold of 0.05. The first two columns after task give means for the selected candidate before allowing abstention. The remaining columns count decisions out of 256.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Model & Task & Predicted & Actual & Delete & Over & Feasible & Missed\\\midrule
+\tableinput tables/frisk.tex
+\bottomrule\end{tabular*}
+\note{Over counts approved deletions whose measured effect exceeded 0.05. Feasible counts profiles with some qualifying deletion in hindsight. Missed counts refusals in those feasible profiles.}
+\end{exhibit}
+For Qwen the same direct score authorized 224 deletions on both Delay and Alias. Violations rose from 44 to 105 as the operation changed. On Walk, 144 of 219 Qwen approvals and 153 of 244 SmolLM2 approvals exceeded the target. In total, 64.1\% of approved walk deletions failed this test.
+
+\startpage
+\section{Why forecasts change during a walk}
+The following three analyses are exploratory. They use the same forecasts and measurements. The first locates the discrepancies between two simulated address updates and two model-driven updates. The diagnostic needs no correct answers.
+\begin{exhibit}{Simulated versus actual paths, counting each distinct model branch once. The final columns are mean absolute terms from Proposition~\ref{prop:routing}.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Model & Cache & Runs & First & Final & Safe & Readout & Address\\\midrule
+\tableinput tables/froute.tex
+\bottomrule\end{tabular*}
+\note{First and Final count address disagreements after one and two updates respectively. Safe counts runs where both observed changes fell strictly inside the direct margins. Deleted pools all four candidate deletions.}
+\end{exhibit}
+Even with the cache intact the simulation reached a different terminal address in 111 of 256 Qwen runs and 126 of 256 SmolLM2 runs. Yet routing alone could not account for the observed forecast errors. Averaging the paired bound over all candidate actions gave readout and address terms of 0.179 and 0.069 on Qwen and 0.129 and 0.050 on SmolLM2. These absolute terms can overlap or cancel before taking magnitudes. They bound error without identifying a unique contribution from either mechanism.
+
+Simulating the walk instead of using the unmodified direct score reduced Qwen distortion from 0.1372 to 0.1353. On SmolLM2 it rose from 0.0968 to 0.0973. We find little practical advantage from propagating a frozen table through two updates.
+\subsection{Following one decision}
+Take the first Qwen history, ABCD with four zeroes, and give A priority. Deleting B looked cheapest at 0.0172. Deleting A looked expensive at 0.3512. Their measured effects were 0.1331 and 0.0370, respectively. To see why the table misled the selector, begin at A. The intact direct read gives 0.435, below the decision threshold. Following the two distractors it gives 0.560. The simulation stays at A twice. The model visits B and then D, where it assigns probability 0.894 to one. The true digit is zero. This first case illustrates how both the future address and the quality of the reference can change the interpretation of a forecast.
+\subsection{Cost of making the forecast}
+With eight CPU threads, generating and recording the direct probes took 94.5 seconds on Qwen and 78.9 seconds on SmolLM2 for 64 histories each. Timings exclude model loading, initial prefill and a check that continuing the intact cache reproduced the unsplit read. On that check the largest absolute difference was zero for both models, using the first address in every history. The two models were evaluated sequentially on a shared host. These times illustrate overhead and are unsuitable for comparing hardware throughput.
+The probe sweep alone queries 40 additional token positions per history, before any actual continuation. These calls are batched and can share a prefill. The 21.05\% reduction describes the retained KV payload at the deletion boundary. It excludes temporary tensors, search time and the cost of holding model weights. No inference speedup follows from this experiment.
+
+\startpage
+\section{Testing whether a deleted bit still matters}
+For a fixed layout, vary just the bit in the line about to be deleted. Retain the same initial request and external inputs. Let \(x,y\) denote the two intact terminal probabilities and \(r,s\) the corresponding probabilities after removal. We take equal weights for the two histories. Each block contributes 32 history pairs, four starting addresses and three future tasks. Averaging over priorities would give the same uniform weight on starting addresses.
+
+\begin{exhibit}{Can a reader distinguish two histories after their differing line has gone? Each row pools 384 comparisons. Blocks are numbered in presentation order.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Mean gap} & \multicolumn{2}{c}{After deletion} & \multicolumn{3}{c}{Mean cost}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}
+Model & Block & Full & Left & \(>.05\) & Flips & Merge & Signed & Actual\\\midrule
+\tableinput tables/fmerge.tex
+\bottomrule\end{tabular*}
+\note{Full and Left give mean \(|x-y|\) and \(|r-s|\). Counts refer to residual gaps above 0.05 and opposite terminal digits across the pair. Merge requires a common reader. Signed is the observed lower bound \(\tfrac12 |(x-y)-(r-s)|\). Actual is the mean of the two absolute distortions.}
+\end{exhibit}
+\fig{fsource}{Mean residual effect of changing a deleted source bit. Each point uses 32 paired histories crossed with four starts. The last line has no later prefix positions that could encode its value.}{fig:source}
+Changing the first deleted bit still flipped the terminal digit in 88 Qwen and 53 SmolLM2 comparisons. Removing the fourth line left zero residual gaps for either model. With a causal prefix, no surviving position had seen that bit. The contrast gives a structural control.
+A nonzero difference shows that the source bit still influences this readout. The complete-merge optimum can then exceed the measured cost. There is no contradiction because the compressed reader still has two distinguishable inputs.
+A zero gap on these outputs does not rule out recovery by another continuation or decoder.
+
+\startpage
+\section{Pricing the option to retain memory}
+We replay the measured tables in a two-stage decision problem. Addresses 0 to 3 arrive most significant bit first. The controller can delete now or pay to learn which half contains the start. After that clue it can delete or pay again to learn the precise address. No text arrives during this waiting period. The available interventions and corresponding probabilities stay fixed. Thus the exercise tests an information schedule, without simulating another transformer forward pass.
+
+\subsection{A price that can be checked by enumeration}
+Let \(p_i\) be the prior probability of half \(i\), let \(G\) be the benefit of revealing the first bit alone, and let \(D_i\) be the conditional value of learning the second bit in half \(i\). By Theorem~\ref{thm:stop}, the highest break-even price per observation is
+\[
+ h^\star=\max_{A\subseteq\{0,1\}}
+ \frac{G+\sum_{i\in A}p_iD_i}{1+\sum_{i\in A}p_i}.
+\]
+Indeed a plan buys the first bit and then buys the second in precisely the halves in \(A\). Optimal deletion at each stopping node gives the numerator, and expected observations give the denominator. This formula permits a direct check of the recursive decision in four cases.
+
+\begin{exhibit}{Value of advance information from measured and forecast effects. We use an illustrative fee of 0.005 per bit of the address. The controller commits on a tie.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Model & Task & \(G\) & \(h^\star\) & \(\widehat h^\star\) & Wait & Chosen & Regret\\\midrule
+\tableinput tables/fwait.tex
+\bottomrule\end{tabular*}
+\note{The first three columns after task average profile-specific quantities. Wait and Chosen count optimal and predicted initial waits out of 256. Regret compares the total fee plus observed distortion under forecast decisions to the optimal stopping cost using measured effects. The oracle knows conditional costs but must still pay to see the address.}
+\end{exhibit}
+The conditional value of waiting was highest on Walk. On that task the best measured policy would wait initially in 173 Qwen and 176 SmolLM2 decisions. The predicted policy waited only 87 and 75 times. On Alias it waited too often. Including fees, adaptive timing under the forecast lowered cost relative to its own immediate choice only for Qwen's walk (0.1353 to 0.1333). It raised cost in the other five conditions. Thus a positive value of further information under measured effects need not translate into a benefit under a proxy policy.
+The fee is hypothetical. Different observation orders, charges and histories can change both decisions. A real system may alter its state during a wait. That setting requires new conditional measurements at each node.

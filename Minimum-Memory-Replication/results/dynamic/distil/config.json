@@ -1,0 +1,14 @@
+{
+  "checkpoint": "distilbert/distilgpt2",
+  "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+  "threads": 3,
+  "parameters": 81912576,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.53.2",
+  "python": "3.12.16",
+  "files": {
+    "config.json": "4ec5947c1d59fee6212cdf3b0ec1a53eac02092554c5ff0a733488cbd2c64f3a",
+    "model.safetensors": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+    "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6"
+  }
+}

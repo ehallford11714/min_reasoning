@@ -1,0 +1,23 @@
+{
+  "checkpoint": "Qwen/Qwen2.5-1.5B",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "files": {
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "config.json": "0e8c8aa86468aba09c9d32157ff4bc2301c7e6c50e4398960425b2ea71e66f77",
+    "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+  },
+  "mock": false,
+  "parameters": 1543714304,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.53.2",
+  "python": "3.12.16",
+  "batch": 128,
+  "threads": 8,
+  "model_dtype": "torch.bfloat16",
+  "kept_bytes": 544768,
+  "deleted_bytes": 430080,
+  "uncut_max": 0.0,
+  "prefill_and_checks_seconds": 78.70141860399997,
+  "forecast_seconds": 94.4785268500001,
+  "evaluation_seconds": 760.414176317
+}

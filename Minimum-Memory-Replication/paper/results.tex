@@ -1,0 +1,158 @@
+\section{Results on the finite response tables}
+\subsection{What the uncompressed models could do}
+\begin{exhibit}{Native accuracy (percent) and a paired intervention. The last two columns give how often flipping one source bit moves its target probability upward more than the absolute change of every other output.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{Accuracy} & \multicolumn{2}{c}{Largest effect}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-8}
+Model & Direct & Repeat & Alias & All & Empty & Direct & Alias\\\midrule
+\tableinput tables/performance.tex
+\bottomrule
+\end{tabular*}
+\note{Empty discards all prefix content, retaining the public length. In each of the two intervention families there are 256 paired changes per model, with the other three bits held fixed.}
+\end{exhibit}
+\input{native-text}
+\subsection{The price of withholding the question}
+\begin{exhibit}{Optimal fixed bits for binary response probabilities at tolerance 0.05. Each row averages 16 joint tables across four test models and four layouts.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Family & Known & Hidden & Replay & Hidden costs more & Replay costs more\\\midrule
+\tableinput tables/counts.tex
+\bottomrule
+\end{tabular*}
+\note{Known is the largest single-question cost. Hidden is the static cost over eight columns. Replay restricts the code to original states. The last two columns compare each setting to the one immediately preceding it.}
+\end{exhibit}
+\input{counts-text}
+\startpage
+\section{How much of the apparent saving transfers?}
+\fig{oracle}{Minimum bits as tolerance varies. Each point averages 16 fixed-length costs. The known-question encoder can vary with the announced column. A joint code must serve all eight questions. Curves can overlap.}{fig:oracle}
+\subsection{A model can look small by losing distinctions}
+Across both renderings on the EFGH layout, GPT-2 needed 16 symbols to match its direct scores at tolerance 0.05. The repeated task needed four. The alias task had the same 16 possible truth rows as the direct task but only eight colors were needed to approximate the model's scores. The corresponding exact truth task would still cost four bits. This reduction says something about the model's responses to the alias questions, not the information in the source.
+\subsection{A change of wording can invalidate a code}
+For the same alias layout, seven original states sufficed for plain queries. Their maximum probability error was 0.0427. Keeping those representatives but using the comment rendering raised the worst error to 0.1113. Serving both renderings at tolerance 0.05 required 12 original states. The unrestricted midpoint solution needed eight.
+\input{transfer-text}
+\startpage
+\section{Cache compression on held-out prompts}
+\begin{exhibit}{Primary comparison at 16 stored coordinates per 64-vector. The difference is Shade MAE minus PCA MAE. Accuracy is a percentage.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Mean absolute probability error} & \multicolumn{2}{c}{Accuracy} & Shade wins\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Model & PCA & Shade & Difference & PCA & Shade & by MAE\\\midrule
+\tableinput tables/rank.tex
+\bottomrule
+\end{tabular*}
+\note{The last column counts strict reductions in mean error in 24 layout, task and rendering combinations. Each model's overall estimate weights every decision equally.}
+\end{exhibit}
+\input{rank-text}
+\fig{ranks}{Held-out mean absolute error after restarting from a compressed KV cache. The horizontal dashed line marks 0.05. The reference endpoint is the identity at 64 coordinates.}{fig:ranks}
+\subsection{Individual decisions still matter}
+Eight-bit quantization used 72 bytes per 64-vector instead of 256. Its mean error across models was 0.00368. All 4,608 decisions were within 0.0455 of the native probability. It changed 32 choices, correcting 16 and losing 16. No checkpoint lost more than 0.27 percentage points of accuracy. This is a result for the held-out set only.
+
+
+In GPT-2, 4-bit storage recovered 28 answers the native model got wrong and lost 33 correct answers. Those changes almost cancel in aggregate accuracy. Yet the compressed model disagreed with 61 of 1,152 native choices. Its mean probability error was 0.0235 and its largest error was 0.1892. A service that must preserve the original decision on every qualifying prompt would need a separate test of the margin.
+\startpage
+\section{Where the measured thresholds lie}
+\begin{exhibit}{All 18 measured conditions on the test layouts. Each cell gives percent correct followed by mean absolute probability error. The percentage of bytes uses float32 KV as the baseline.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Bytes (\%) & GPT-2 & SmolLM-I & SmolLM2 & Qwen-Coder\\\midrule
+\tableinput tables/metrics.tex
+\bottomrule
+\end{tabular*}
+\note{Projection numbers are ranks. For eviction methods, fractions denote the positions kept. The quantizer includes two float32 metadata values per vector. Rounding may display a positive error as 0.000.}
+\end{exhibit}
+\begin{exhibit}{Least storage on the tested grid under four acceptance criteria.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Accuracy & Mean & Both & Uniform\\\midrule
+\tableinput tables/limits.tex
+\bottomrule
+\end{tabular*}
+\note{Accuracy permits at most a one-point drop. Mean and Uniform require MAE or maximum probability error at most 0.05. Both requires accuracy and mean. The archive reports ties and a two-sided accuracy test.}
+\end{exhibit}
+\input{grid-text}
+\startpage
+\section{Forecasts and resource accounting}
+\begin{exhibit}{Choosing a rank before scoring the test layouts. A forecast of 64 keeps the original cache. The constant baseline always predicts 16.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & PCA energy & \multicolumn{2}{c}{PCA, MAE target} & \multicolumn{2}{c}{Shade, MAE target}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Model & 99\% & Forecast & Actual & Forecast & Actual\\\midrule
+\tableinput tables/ranksel.tex
+\bottomrule
+\end{tabular*}
+\end{exhibit}
+\input{forecast-text}
+\begin{exhibit}{Bytes held between prefill and the question, in KiB.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{One 16-token prefix} & \multicolumn{2}{c}{Shared arrays}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Model & FP32 & 4-bit & Rank 16 & PCA 16 & Shade 16\\\midrule
+\tableinput tables/storage.tex
+\bottomrule
+\end{tabular*}
+\note{For the 32-token alias condition, double only the first three values. Quantization uses no fitted shared arrays. The measurements exclude model weights, allocator overhead and temporary memory.}
+\end{exhibit}
+\begin{exhibit}{Observed CPU time in milliseconds. We divide each time by the number of questions or prefixes within that batch, then report the median over 12 test batches per model.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Continuation per question}&\multicolumn{3}{c}{Packing per prefix}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+Model & FP32 & 4-bit & Shade 16 & Recon. & 4-bit & Shade 16 & Recon.\\\midrule
+\tableinput tables/times.tex
+\bottomrule
+\end{tabular*}
+\note{Recon. keeps one quarter. Suffix time includes batching and binary readout. Packing excludes basis fitting. Restoration and prefill are separate fields in the archive.}
+\end{exhibit}
+These throughput measurements come from an AMD EPYC CPU with concurrent jobs. Qwen-Coder used five threads and the other three test models used three each. They are sensitive to scheduling. Dequantization and low-rank reconstruction recreate the full float32 cache before attention. Storing fewer bytes can therefore leave peak working memory unchanged or higher. We draw no latency or training-compute speedup from these measurements.
+\startpage
+\input{dynamic}
+\startpage
+\input{forget}
+\startpage
+\input{route}
+\startpage
+\input{merge}
+\startpage
+\input{wait}
+\startpage
+\input{fresults}
+\startpage
+\section{Discussion}
+\subsection{Which distinctions will matter later?}
+The same two histories can admit one code for a known question, require two codes when the question is withheld, and demand still more state across an interactive continuation. The practical consequence is that one should specify both the future questions and the permitted reader before quoting a memory saving. A table of terminal answers, a restart cache and a continuously updated state make different demands on the encoder.
+
+The forgetting rule changes the question again. Under a worst-case contract, a single conflicting query prevents a merge. With a known request distribution, an improbable conflict may be affordable. With a price on continued storage, retaining the distinction can nevertheless be optimal when waiting will soon identify the relevant request. The decision depends on which information arrives before the next irreversible step.
+
+\subsection{What the three experiments establish}
+The first study checked whether a single compressed state could resume a frozen reader. Eight-bit storage changed 32 of 4,608 decisions. The second study exposed a failure mode that a single restart misses. Early precision beat late precision in all 24 model, task and layout means under the chosen cumulative budget. Constant six-bit storage still kept more entire traces inside the tolerance than the early schedule. Protecting a mean and protecting every step can favor different allocations.
+
+The third study probed individual entries before deletion. Direct interrogation helped most when the future remained a delayed version of the same read. On both walks, probe attention preserved the model's probabilities better. Errors in the predicted effect persisted even when we compared the table at the address actually reached. For these tasks an improved forecaster would need to account for changes in how the same address is read.
+
+The paired source intervention offers a complementary explanation for apparently cheap deletions. Earlier entries influence later cache positions. After the original positions disappear those influences can remain measurable. A memory manager may exploit that redundancy for fidelity. A system asked to remove the influence of a fact would have to test for it separately.
+
+\subsection{What would count as a predictive law?}
+The decision rule is exact given its conditional costs. The bound on forecast regret requires a bound on prediction error. A small measured average error cannot certify a new history. In particular, two environments can agree on all direct probes yet assign opposite costs to the same two deletions on a future operation. If their cost vectors are \((0,1)\) and \((1,0)\), a deterministic rule that sees only the probes incurs regret one in one environment. A randomized choice of the first action with probability \(v\) incurs worst-case regret \(\max(v,1-v)\ge1/2\). A claim of useful forecasting therefore needs a reason to expect transfer, or independent evidence of it on a specified population.
+
+The sharp bounds and the empirical transfer test serve different purposes. The former identify which errors can affect a decision. The latter asks whether those errors are small enough to matter under a real reader. A claim about training cost, general intelligence or unrestricted long-form reasoning would require separate evidence.
+
+\startpage
+\section{Limitations}
+\textbf{Task and sample.} The bit patterns exhaust the chosen short formats. The repeated use of each pattern and the reuse of starting addresses induce strong dependence. Two larger base checkpoints expand the range of model sizes tested. Both have smaller relatives in the earlier studies. Neither the logits nor the resulting comparisons establish a population scaling law. An alias read can be easy to preserve simply because the model has failed to use its source.
+
+\textbf{Information supplied to the controller.} We give the controller the legal addresses, operation type and exact demand distribution. The walk uses an external update rule, with each digit supplied by the model. The controller can access the complete state before choosing what to discard. The deletion score depends on a particular set of candidate interventions and a binary output. General generation, variable length reasoning, unknown future requests and joint deletion of many blocks fall outside that design.
+
+\textbf{Resources.} A code for a 16-row table may require just four bits if the reader has the whole lookup table. The empirical model must still run and hold its weights. The probe procedure incurs extra inference and workspace. The waiting exercise prices revelations on a stored table, without updating the model between observations. Reported bytes describe persistent KV storage and omit most of the serving system. The formal proofs do not establish measured speed, peak memory or task accuracy.
+
+\section{Future research}
+First, compare a fixed schedule, a demand-only policy, attention and an intervention predictor on unseen model families that achieve high native accuracy. Randomize assignment order, vary the delay and hide the next operation. Keep prompts, inference budget and peak memory matched. Record full trajectories, terminal correctness and latency, including controller costs.
+
+Second, learn a cheaper forecast on disjoint training histories. Calibrate a one-sided error allowance on separate tasks, then freeze it. Measure how often the rule authorizes a deletion whose true expected cost exceeds the target. Report both that failure rate and the fraction of memory released. Abstaining on every case should earn no credit for compression.
+
+Finally, test the stopping rule in a live stream where the state changes before the clue arrives. Compare a policy that can defer once with one that can defer repeatedly. Allow retrieval as a priced third action. Charge all persistent state, including summaries stored outside the model.
+
+\section{Conclusion}
+\input{conclusion}

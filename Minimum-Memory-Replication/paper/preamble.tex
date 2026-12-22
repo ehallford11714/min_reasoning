@@ -1,0 +1,65 @@
+% Compile twice with XeLaTeX. See README.md. All figures are vector PDFs.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.04in,right=1.04in,top=0.98in,bottom=0.96in,headheight=21pt,headsep=19pt,footskip=30pt]{geometry}
+\usepackage{fontspec,amsmath,amsthm,unicode-math}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}[Scale=1.03]}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{IBM Plex Sans}{\setsansfont{IBM Plex Sans}[Scale=0.94]}{\setsansfont{Latin Modern Sans}}
+\setmathfont{Latin Modern Math}
+\setmonofont{Latin Modern Mono}[Scale=0.9]
+\usepackage{graphicx,booktabs,enumitem,titlesec,fancyhdr,microtype,caption,array}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{102E43}
+\definecolor{teal}{HTML}{00685E}
+\definecolor{slate}{HTML}{405C71}
+\definecolor{mist}{HTML}{E6F2EF}
+\definecolor{grey}{HTML}{CDDBDF}
+\definecolor{body}{HTML}{172531}
+\hypersetup{colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=teal,
+pdftitle={The Minimum Memory of Reasoning},
+pdfsubject={Intelligent forgetting, dynamic allocation and the future value of information},
+pdfauthor={kineteq.ai research},pdfkeywords={Shade Theory, continuation, state minimization, KV cache, model compression}}
+\setlength{\parindent}{1.24em}
+\setlength{\parskip}{1.7pt plus .3pt}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.085}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand\headrule{\hbox to\headwidth{\color{grey}\leaders\hrule height .55pt\hfill}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.6}{10}\selectfont\color{teal}\bfseries SHADE THEORY\quad{\color{slate}\mdseries / \quad COMPUTATIONAL MEMORY}}
+\fancyhead[R]{\sffamily\fontsize{8.6}{10}\selectfont\color{slate}kineteq.ai research\quad \textbar\quad 2026}
+\fancyfoot[L]{\sffamily\fontsize{8.6}{10}\selectfont\color{slate}The Minimum Memory of Reasoning}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{teal}\thesection}{.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt}{3pt}
+\DeclareCaptionFont{cap}{\sffamily\fontsize{9.1pt}{11.5pt}\selectfont\color{slate}}
+\DeclareCaptionLabelSeparator{periodquad}{.\enspace}
+\captionsetup{hypcap=false,font=cap,labelfont={bf,color=ink},labelsep=periodquad,justification=raggedright,singlelinecheck=false,skip=4pt}
+\newtheoremstyle{formal}{6pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{formal}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\renewcommand\proofname{\normalfont\bfseries\color{ink}Proof}
+\newcommand{\fig}[3]{\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=\linewidth]{figures/#1.pdf}\captionof{figure}{#2}\label{#3}\end{minipage}\par\vspace{3pt}}
+\newenvironment{exhibit}[1]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\captionof{table}{#1}\vspace{3pt}\centering\sffamily\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{5pt}}{\end{minipage}\par\addvspace{5pt}}
+\newcommand{\note}[1]{\par\vspace{2pt}\raggedright{\fontsize{8.9pt}{11.2pt}\selectfont\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\softmax}{softmax}
+\newcommand{\startpage}{\clearpage}
+\newcommand{\pre}{\vspace{2pt}\noindent}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.12em#1}}
+\raggedbottom
+\makeatletter
+\let\tableinput\@@input
+\makeatother

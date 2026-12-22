@@ -1,0 +1,14 @@
+{
+  "checkpoint": "HuggingFaceTB/SmolLM-135M",
+  "revision": "1d461723eec654e65efdc40cf49301c89c0c92f4",
+  "threads": 3,
+  "parameters": 134515008,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.53.2",
+  "python": "3.12.16",
+  "files": {
+    "config.json": "a1fe6f43e20f7a6c6dbc6380222af9526b5cef262446391a281c038249e3e3b7",
+    "model.safetensors": "c7a387d6fe81ca6dd304aeb809bda3932ff1bbef3ca41c9484502f2f448dc093",
+    "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  }
+}

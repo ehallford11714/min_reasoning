@@ -1,0 +1,23 @@
+\section{Forecasting a decision that changes the next question}\label{sec:froute}
+The walk makes future value harder to predict. If a deletion alters the first digit, the intact and reduced runs may read different keys. Even a small change in probability can move the model across a decision threshold. The following result locates the source of prediction error for any finite number of address updates.
+
+\subsection{Two contributions to a wrong forecast}
+Fix a start and action, which may include leaving the cache intact. Let \(j_n\) be the actual address after \(n\) updates, and \(\widehat j_n\) its prediction using the direct table \(u\). Both use the same deterministic rule for updating an address from a digit. Write \(p_n\) for the model's actual probability at that step. Adding and subtracting the table entry at the address actually reached gives
+\[
+ p_n-u(\widehat j_n)
+ =\underbrace{p_n-u(j_n)}_{e\text{, readout change}}
+  +\underbrace{u(j_n)-u(\widehat j_n)}_{r\text{, address effect}}.
+\]
+The second term vanishes if two routes rejoin or the table assigns their endpoints equal scores. Its absolute value is at most the indicator of unequal final addresses for a probability table.
+
+\begin{prop}[Forecast error under feedback]\label{prop:routing}
+For each deletion \(a\) and starting address \(z\), define these two signed quantities separately for the reduced and intact runs, denoted by \(a\) and \(0\) in the following formula. Put
+\[
+ B_a=\sum_z w_z\big(|e_{az}-e_{0z}|+|r_{az}-r_{0z}|\big).
+\]
+Then \(|D_w(a)-\widehat D_w(a)|\le B_a\). With equal storage charges, choosing a minimum forecast incurs regret at most \(B_{\widehat a}+B_{a^\star}\). If every intermediate probability differs from its table entry at the actual address by strictly less than the entry's distance to \(1/2\), then the actual and simulated addresses agree throughout that run.
+\end{prop}
+\begin{proof}
+Subtract the two signed decompositions. The common shifts cancel. The reverse triangle inequality bounds the difference of magnitudes by the magnitude of the difference. Apply the triangle inequality and average. The regret claim follows from Theorem~\ref{thm:forecast}. For the last claim induct from the common start. The strict margin condition preserves each thresholded digit, and the common update then preserves the next address.
+\end{proof}
+The radius compares two effects of deletion. It can be small even if both sets of raw predictions move substantially. Its terms involve the outcome of the later run. We evaluate them as diagnostics and do not give them to the selector. The numerical tie convention adds at most \(10^{-12}\) to the exact minimization bound.

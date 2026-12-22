@@ -1,0 +1,8 @@
+PASS distil 480 live steps, 144 terminal slots with 0 through 5 lossy writes
+PASS neo 480 live steps, 144 terminal slots with 0 through 5 lossy writes
+PASS smol 480 live steps, 144 terminal slots with 0 through 5 lossy writes
+PASS qbase 480 live steps, 144 terminal slots with 0 through 5 lossy writes
+writes  abs_delta  variation  opposing     jump1     jump2     jump3     jump4     jump5  cancelled_fraction
+mode                                                                                                        
+chain    0.021678   0.058674  0.955729  0.021971  0.015477  0.007099  0.005330  0.008796            0.630529
+walk     0.107004   0.160264  0.927083  0.088562  0.031401  0.020387  0.013755  0.006158            0.332331

@@ -1,0 +1,20 @@
+{
+  "model": "EleutherAI/pythia-70m",
+  "torch": "2.7.1+cpu",
+  "threads": 5,
+  "python": "3.12.16",
+  "nparam": 70426624,
+  "files": {
+    "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+    "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+    "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+  },
+  "head_width": 64,
+  "pca_energy": {
+    "8": 0.917919867662108,
+    "16": 0.9886343905062676,
+    "32": 0.9995165510366211,
+    "64": 1.0
+  },
+  "fit_seconds": 0.9222165320006752
+}

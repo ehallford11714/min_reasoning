@@ -1,0 +1,14 @@
+{
+  "checkpoint": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "threads": 4,
+  "parameters": 494032768,
+  "torch": "2.7.1+cpu",
+  "transformers": "4.53.2",
+  "python": "3.12.16",
+  "files": {
+    "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+    "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  }
+}

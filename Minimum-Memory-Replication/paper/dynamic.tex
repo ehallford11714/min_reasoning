@@ -1,0 +1,229 @@
+\section{The dynamic memory allocation law}\label{sec:timelaw}
+At a checkpoint, a system could store the answer to the question it expects. If a different instruction arrives, the system must still be able to compute the next state. We now let the memory budget change at each checkpoint. This changes the accounting in Section~4. A public clock supplies the stage, so the machine does not have to store it. A private counter, a choice of codec or any other information used later has to travel with the state.
+
+\subsection{The contract}
+At time \(t=0,\ldots,H\), let \(X_t\) contain the finitely many reachable states, with \(X_t\ne\varnothing\). All states at zero are possible. At each stage every state admits the same action menu \(A_t\) and question menu \(Q_t\). The reference has deterministic transition \(T_t(x,a)\in X_{t+1}\) for \(t<H\) and real score \(p_t(x,q)\). A question reads the state without changing it. An action can supply new information. Without further input one takes a singleton action set.
+
+The machine encodes \(x_0\) once. At stage \(t\) it can keep one of \(k_t\) symbols. It answers from the symbol and question, then updates from the symbol and action alone. A schedule is feasible if every history and question has absolute score error at most \(\varepsilon_t\ge0\). The shared program is free. A fixed-width implementation with \(b_t\) bits allows \(k_t=2^{b_t}\).
+
+\begin{thm}[Dynamic feasibility]\label{thm:layered}
+A schedule is feasible exactly when there are covers \(C_{t,1},\ldots,C_{t,k_t}\) of \(X_t\), allowing overlaps and empty sets, satisfying both conditions below.
+\begin{align}
+x,y\in C_{t,i}\quad &\Longrightarrow\quad
+ |p_t(x,q)-p_t(y,q)|\le 2\varepsilon_t \quad(q\in Q_t),\label{eq:spread}\\
+\forall t<H,\ \forall i,\ \forall a\in A_t\quad &\exists j\quad
+ T_t(C_{t,i},a)\subseteq C_{t+1,j}.\label{eq:successor}
+\end{align}
+Here \(i\) ranges over the current symbols. One successor must work for the entire set.
+\end{thm}
+\begin{proof}
+For any machine, collect in \(C_{t,i}\) the reference states that occur with symbol \(i\) along some input history. Reachability gives a cover. The common answer gives \eqref{eq:spread} by the triangle inequality. The deterministic update gives \eqref{eq:successor}. Conversely, encode by any covering set at zero. Answer each question by the midpoint of its extremes on that set, using any default on empty sets. Choose a successor as in \eqref{eq:successor}. Induction keeps the true state in the current set. Its midpoint error is at most \(\varepsilon_t\).
+\end{proof}
+The overlap matters. Different histories reaching the same reference state may retain different symbols. Demanding a partition of reference states can overcharge the machine.
+
+\startpage
+\section{When the separate minima fit together}
+The \emph{continuation profile} \(P_t(x)\) lists the score now and the scores after every permitted sequence of actions up to \(H\), indexed by the sequence and the question asked at its endpoint. Let \(N_t\) be the number of distinct profiles at stage \(t\).
+
+\begin{thm}[Lossless allocation]\label{thm:lossless}
+When all tolerances vanish, the componentwise least feasible schedule is
+\[
+ \boxed{\quad b_t^\star=\lceil\log_2 N_t\rceil,\qquad 0\le t\le H.\quad}
+\]
+This single schedule minimizes every coordinatewise nondecreasing cost, including peak bits and \(\sum_t w_t b_t\) for nonnegative durations \(w_t\).
+\end{thm}
+\begin{proof}
+States sharing a symbol must agree after each common action sequence because the machine evolves identically. They have equal profiles. Conversely, profile equality implies equality of current scores. Restricting to continuations beginning with \(a\) shows that the two successors have equal profiles too. Encode by profile index at each stage. Every feasible bit count dominates this construction, proving the cost assertion.
+\end{proof}
+For common tolerance \(\varepsilon\), the same argument gives the necessary bound \(k_t\ge\chi(G_\varepsilon(P_t))\). With differing tolerances one can use any common upper bound. Independent colorings can fail to share a valid transition.
+
+\subsection{An exact two-stage tradeoff}
+Two initial states have present score zero. An action selects one column below, and the resulting value is the only terminal score. Take \(\varepsilon=1/6\).
+\begin{exhibit}{The middle action preserves a distinction that neither extreme needs.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Initial state & Low & Middle & High\\\midrule
+Left  & 0 & \(1/3\) & 1\\
+Right & 0 & \(2/3\) & 1\\\bottomrule
+\end{tabular*}
+\end{exhibit}
+The initial profiles differ by at most \(1/3\). The four terminal values fit two groups, \(\{0,1/3\}\) and \(\{2/3,1\}\). Yet one initial symbol forces a common middle successor for both histories. Its only possible answer is \(1/2\). Neither extreme accepts that answer, and the extremes cannot share. Thus one initial symbol requires three later. Keeping two initial symbols permits the two terminal groups. These constructions and the terminal two-symbol floor prove the full frontier
+\[
+ (k_0\ge1,\ k_1\ge3)\quad\text{or}\quad(k_0\ge2,\ k_1\ge2).
+\]
+In bits the minimal choices are \((0,2)\) and \((1,1)\). Their equal-duration totals tie. Keeping the initial bit halves the peak and saves weighted storage exactly when the terminal wait is longer. The earlier bit saves storage by making a later update possible with fewer codes.
+
+\startpage
+\section{Allocating a finite budget}
+\subsection{An exact optimization and its certificate}
+Theorem~\ref{thm:layered} turns the problem into a finite search. Enumerate the covers satisfying \eqref{eq:spread} at each stage, keep the directed edges satisfying \eqref{eq:successor}, and connect a dummy start to the possible first covers. For finite menus these tests need only comparisons of score ranges and set containment. Duplicate or empty sets need not be retained when minimizing storage alone. Arbitrary switching restrictions can instead be specified as part of the graph. A node must include any history that affects future legal choices or charges.
+
+Write \(u\to v\) for a legal edge. Charge \(c_i(u,v)\) on entering stage \(i\), for instance \(w_i\lceil\log_2 |v|\rceil\) for a cover with \(|v|\) sets. An optional conversion charge can depend on both covers. Impose a peak cap by deleting nodes above it. With \(T=H+1\) transitions from the dummy start, the usual Bellman recursion \cite{bellman} is
+\[
+ V_T(u)=\begin{cases}0 &\text{accepted},\\+\infty &\text{otherwise},\end{cases}
+ \qquad V_i(u)=\min_{u\to v}\{c_i(u,v)+V_{i+1}(v)\}.
+\]
+The empty minimum is infinite. The first edge of any valid path leaves a valid suffix. Taking a minimizing edge and a minimizing suffix proves equality by backward induction. When charges depend on actual private symbol usage, the node description must carry enough information to compute them.
+
+\begin{prop}[Budget certificate]\label{prop:budget}
+For nonnegative integer charges and budget \(B\), a path of cost at most \(B\) exists exactly when every nonnegative integer potential \(U\) satisfying
+\[
+ U_T=0\ \text{on accepted nodes},\qquad
+ U_i(u)\le c_i(u,v)+U_{i+1}(v)\quad(u\to v)
+\]
+has \(U_0(\mathrm{start})\le B\). A feasible path is optimal exactly when a potential attains its cost at the start.
+\end{prop}
+\begin{proof}
+Sum the inequalities along a path. For the converse truncate the recursion at \(B+1\), including infinite entries. Nonnegative charges preserve the inequalities. If the budget fails this potential starts at \(B+1\). Truncating at the cost of an optimal path instead supplies an equality witness.
+\end{proof}
+For example, two modes can lock the machine into charges \((1,4)\) or \((2,1)\). Minimizing the first write costs five in total. Planning both costs three. The result certifies the optimum of a specified graph. Enumerating covers can be expensive, and the graph of a real network is generally unknown. The formal development verifies the cover criterion and the general path solver separately.
+
+\startpage
+\section{How early errors travel}
+Let \(x_{i+1}=F_i(x_i)\) be a native update, and let \(y_{i+1}\) be the result of applying the same update to the retained state \(y_i\) followed by a lossy write. Include all persistent control variables in the state. Suppose a distance obeys the triangle inequality, the write changes \(F_i(y_i)\) by at most \(r_i\), and \(F_i\) expands the reached pair by a factor at most \(L_i\ge0\). With \(d_i=D(y_i,x_i)\), define \(G_{s,n}=\prod_{j=s}^{n-1}L_j\), using empty product one.
+
+\begin{prop}[Propagation and decisions]\label{prop:propagate}
+If \(d_0\le e\), then
+\[
+ d_n\le G_{0,n}e+\sum_{i<n}G_{i+1,n}r_i.
+\]
+A readout with sensitivity \(K\ge0\) on this pair has error at most \(K\) times the right side. A binary decision is unchanged if this bound lies strictly below the native distance to the threshold.
+\end{prop}
+\begin{proof}
+The triangle inequality gives \(d_{i+1}\le L_i d_i+r_i\). Iteration yields the products. The two scores then lie on the same side of the threshold under the stated margin. The recurrence is sharp on the line with \(x_0=0,\ y_0=e\), multiplication by \(L_i\) and a positive additive write error \(r_i\).
+\end{proof}
+There is also an exact identity without a smoothness assumption. Let \(g_i\) give a final scalar readout after the native suffix from time \(i\), so \(g_i=g_{i+1}\circ F_i\). When \(x_0=y_0\), telescoping gives
+\[
+ g_n(y_n)-g_n(x_n)
+ =\sum_{i<n}\left[g_{i+1}(y_{i+1})-g_{i+1}(F_i(y_i))\right].
+\]
+These effects are evaluated on already perturbed prefixes. They may cancel. Single writes on clean prefixes measure different effects.
+
+\subsection{Which write should receive another bit?}
+Assume \(r_i\le a_i 2^{-b_i}\), fixed nonnegative gains, equal price per bit and an integer budget. For a final readout use \(A_i=K G_{i+1,n}a_i\). A bit added at \(i\) reduces the bound by \(A_i 2^{-b_i-1}\). Always taking the largest available reduction minimizes \(\sum_i A_i2^{-b_i}\). Indeed each list of reductions decreases, so the largest remaining entry across all lists is available at its head. Taking the budget's largest entries obeys the required prefix order \cite{fox}. Lean proves the corresponding integer optimum.
+
+This prescription applies to an upper bound under explicit hypotheses. A growing cache changes the price per bit. Greedy decoding can change the next address discontinuously. The study below therefore tests allocation directly without assuming known gains or an exponential error curve.
+
+\startpage
+\section{Repeated compression on four new checkpoints}\label{sec:design}
+\subsection{What changes relative to one restart}
+DynamicKV adjusts cache budgets across layers \cite{dynamicKV}. KVTuner searches for layer-specific precisions \cite{kvtuner}. Thought-aware attention matching allocates storage across reasoning segments \cite{tam}. We vary a single precision over \emph{time}, re-encoding every retained key and value at five boundaries. This lets us measure the effect of paying for higher precision early or late while holding cumulative payload fixed.
+
+We used GPT-2 for an implementation pilot. The four evaluation checkpoints below were absent from the first experiment. There is overlap in model families, including the original SmolLM base model and a related instruction-tuned checkpoint in the first study. No weights were updated. The design note and inference code were fixed before test analysis, without external registration. Each policy was calibrated on its own checkpoint. We make no claim that these strings were absent from pretraining.
+
+\begin{exhibit}{New evaluation models \cite{newcards}. Payloads are for one 16-token history. All KV head dimensions are 64. The 6-bit column includes quantizer metadata.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+Checkpoint & Params & Layers & KV heads & 6-bit KiB & Revision\\\midrule
+DistilGPT2 &81.9M&6&12&126&\texttt{2290a62682}\\
+GPT-Neo-125M &125.2M&12&12&252&\texttt{21def0189f}\\
+SmolLM-135M &134.5M&30&3&157.5&\texttt{1d461723ee}\\
+Qwen2.5-0.5B &494.0M&24&2&84&\texttt{060db6499f}\\
+\bottomrule\end{tabular*}
+\end{exhibit}
+
+\subsection{A controlled chain and an answer-dependent walk}
+Each prefix contains four one-digit assignments in order, one per line. We exhaust all 16 binary patterns. Calibration uses ABCD starting at index zero. The held-out layouts EFGH, IJKL and MNOP start at indices one, two and three respectively. The layouts and index rules are public. The split changes the variable names and starting index while reusing the bit patterns. There are 48 test histories per checkpoint per task.
+
+\textbf{Chain.} At the first boundary ask for the start variable and a second original variable two places ahead modulo four. Discard both query branches. Append a line assigning W to the start variable. Next query W and the same second variable. Continue with X assigned to W, Y to X and Z to Y. Every run receives the same sequence for a given layout. Each of the five reads therefore has two comparable scores.
+
+\textbf{Walk.} Query the variable at address \(j\) and let the model choose digit \(v\) by the two-logit rule. Commit this completion and a newline before the next boundary. An external controller sends the next query to \((2j+v)\bmod4\). In EFGH, for instance, a one at F leads to H and a zero leads to G. We score the five decisions against the native trajectory and separately against the trajectory obtained by reading the true assignments. The model supplies the digits. The controller performs the address arithmetic.
+
+\startpage
+\section{An allocation test at equal cumulative storage}\label{sec:budgettest}
+\subsection{Packed memory}
+After prefill and after each four-token update, pack the entire cache. At lengths \(n_t=16+4t\), \(t=0,\ldots,4\), the packed state is the only source of KV tensors for the next computation. Restoration expands to FP32. There is no replay of the original prefix or access to an uncompressed residual. Every vector of 64 values gets its own FP32 minimum and scale, plus \(b_t\in\{4,6,8\}\) bits per value, rounded to nearest level. Six-bit packing stores four values in three bytes. Physical tensor storage is checked at each branch.
+
+For \(D=2\,(\text{layers})\,(\text{KV heads})\), a write costs \(D n_t(8b_t+8)\) bytes. The matched schedules obey
+\[
+ \sum_t n_t b_t=720,\qquad \sum_t D n_t(8b_t+8)=6{,}720D.
+\]
+This is 21.875\% of the \(30{,}720D\) FP32 sum, or 43.75\% of an FP16 payload. It measures storage summed over five equal intervals. It is neither peak RAM nor a count of physical bus transfers. We compare all nine feasible schedules. For example, \texttt{88844} and \texttt{44488} match \texttt{66666}. The additional controls are \texttt{44444}, \texttt{88888}, uncompressed FP32, and FP32 with only a final 4-, 6- or 8-bit write.
+
+A byte suffices for the current policy node and a second byte for the walk address. Reserve these equally across methods, adding five bytes to the chain sum and ten to the walk sum if byte aligned. The reported payload ratios concern only KV tensors. The clock, public layout, task, weights and shared program are excluded. The adaptive rule has six branching nodes. With one binary64 threshold and two one-byte actions per node its fitted values take 60 bytes per task and model in a compact layout. The archive uses readable text.
+
+\subsection{Adapting without correct answers}
+For each prefix compute \(\|Q_4(u)-u\|_2^2/\max(\|u\|_2^2,10^{-30})\), where \(Q_4\) packs and restores. Use the whole initial cache and later only the four newest positions. Split the 16 calibration rows at their median, with ties low. Working backward, choose in each bin the action minimizing mean current absolute probability error against FP32 plus the remaining sum under the already fitted descendants. Average the two chain probes within a step. Use the full calibration set for empty bins and the lexicographically first minimizing action.
+
+The frozen policy at test time sees the prefix of earlier precisions and the current feature. It sees neither target labels nor FP32 reference answers. The primary comparison is its trajectory mean absolute error (MAE) against constant six bits. A second baseline selects one schedule per model and task by minimum calibration MAE. A per-history optimum selected with all native scores is a diagnostic only.
+
+\subsection{A direct check against leakage between branches}
+We ran all 15 schedules in a tree sharing identical prefixes. Each child reads its own restored parent. A separate run fitted the policy from ABCD, followed only the chosen path per instance and discarded the parent tensors before restoring. It matched all 1,920 held-out steps exactly in schedule, address, payload size and recorded probabilities. No test reference was used for these choices. Both runs share the model and packing code, so agreement checks the execution path only. Neither run measures a reduction in peak working memory or latency.
+
+\startpage
+\section{How much can a fixed trace forget?}\label{sec:nested}
+Before testing the cache, we used the native runs to solve a smaller problem exactly. Given a public layout, model and task, encode one of 16 histories. Reproduce its five recorded probability vectors in sequence with no new inputs. The decoder may store an arbitrary shared program. On the walk we ask it to forecast the native probability trace. We do not ask it to decide what address to visit from its approximate outputs. This exploratory experiment isolates the allocation theorem from the constraints of a transformer.
+
+Without fresh input the machine cannot split a group of histories once merged. At cut \(t\) we color the suffix of each row, starting at \(t\). A clique in that graph bounds the needed bits from below. For an upper bound we search for partitions that respect these conflicts and only merge blocks over time. Each block gets the midpoint of its current scores. The next block is determined by containment. For all 240 cuts, a clique and an independent coloring verify the chromatic number. At both tolerances, nested partitions attain the resulting bit bounds simultaneously. Thus the sum is exact for these data. The supplied second solver recomputes the graphs from native outputs and checks the costs, diameters and transitions.
+
+\begin{exhibit}{Minimum memory for native traces at tolerance 0.05. Each section sums three layouts. Hold charges the least initial bit count five times. Vary is the optimal sum over the five writes. End is the sum at the last write alone.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Chain} & \multicolumn{3}{c}{Walk}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Model & Hold & Vary & End & Hold & Vary & End\\\midrule
+\tableinput tables/dnested.tex
+\midrule
+All & 240 & 200 & 34 & 235 & 203 & 27\\
+\bottomrule\end{tabular*}
+\end{exhibit}
+With zero tolerance all 24 problems need four bits at all five cuts, totaling 480 bit-intervals. At 0.05 every problem saves something. The total falls from 475 to 403, a 15.16\% saving. DistilGPT2 on the IJKL walk needs \(4,4,2,2,1\) bits. SmolLM on the same walk needs \(4,4,4,4,3\). Both saw exactly the same set of possible initial assignments.
+
+\subsection{Why independent lower bounds still need witnesses}
+Consider five histories numbered zero to four and no inputs. Make each listed edge a separate question with endpoint scores zero and one, all others \(1/2\), and tolerance \(1/4\). At cut zero make each parity class a clique. Cut one has no constraints. Cut two has the path \(0,1,2,3,4\). The suffix graphs have chromatic numbers \(3,2,2\). A one-bit final code forces the parity partition. Earlier blocks cannot cross it, so all five histories must start separately. This gives \(3,1,1\) bits. A two-bit start forces at least \(2,2,2\), attained by reusing a three-coloring throughout. The extra initial bit saves one interval-bit overall. An exhaustive script checks this example separately from the Lean example in Section~16.
+
+\startpage
+\section{Which schedules preserve model behavior?}\label{sec:schedules}
+We averaged absolute probability differences over the probes at each write, then over five writes and equally over 384 trajectories. Each schedule produces 1,920 chain and 960 walk comparisons. The two tasks have equal weight. Walk errors include changes of address after a different prediction. The 16 patterns are exhaustive within each layout. Rows, steps and schedules are paired observations, and the four checkpoints are a convenience sample.
+
+\begin{exhibit}{Held-out trajectory MAE. Each row averages 48 histories. Fixed chooses the best schedule on ABCD. Best selects separately for each held-out history with access to its entire native trajectory.}
+{\fontsize{9.2pt}{11pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Model & Task & 66666 & 88844 & 44488 & Fixed & Adaptive & Best\\\midrule
+\tableinput tables/dmodels.tex
+\bottomrule\end{tabular*}}
+\end{exhibit}
+\textbf{Primary comparison.} Adaptive allocation lowered pooled MAE from 0.04907 to 0.03439, a 29.91\% reduction. It improved two model--task pairs, tied four and worsened two. Both improvements were on Qwen. Excluding Qwen reverses the direction, from 0.02276 to 0.02480, an 8.97\% increase. Across individual histories there were 118 improvements, 205 ties and 61 regressions.
+
+\textbf{Did the state-dependent choice help?} The simpler calibration-selected schedule averaged 0.03287. The adaptive policy chose the same schedule on 349 of 384 histories. Its only departure was on 35 GPT-Neo chains, switching from \texttt{66666} to \texttt{88844}. Nine improved and 26 worsened. Exhaustively searching the 20,736 policy tables with the same fixed thresholds confirmed calibration optimality in all eight cases. Better optimization of the action tables at these thresholds on those examples alone cannot resolve the transfer error.
+
+\fig{dgrid}{All nine fixed schedules at the same cumulative KV budget. Each digit is the precision for the entire cache at one boundary, in chronological order. The winner here is selected in hindsight.}{fig:gridtime}
+
+\startpage
+\section{When timing matters}\label{sec:timing}
+\fig{dtimeline}{Errors at each write, averaged across four checkpoints and 48 histories per checkpoint. The dashed line marks the switch in the two mixed schedules. Every point comes from a cache already exposed to the preceding writes.}{fig:timeline}
+\textbf{Early versus late.} Holding cumulative storage fixed, \texttt{88844} had lower trajectory MAE than \texttt{44488} on 359 of 384 histories and in all 24 model--task--layout averages. Pooled MAE fell from 0.09190 to 0.03550, a 61.4\% reduction. Their peak payloads also differ, at \(1{,}728D\) versus \(2{,}304D\) bytes. The flat six-bit peak is \(1{,}792D\). Late precision cannot recover an earlier decision if it has already changed the next input. Yet early precision beat constant six bits in only three of eight model--task means.
+
+\begin{exhibit}{Fidelity and correctness answer different questions. Agree and Accuracy are percentages averaged equally over histories. Identical counts histories matching every native digit. Within counts those with every probability error at most 0.05. Solved counts histories with every digit correct. Counts are out of 384.}
+{\fontsize{9.4pt}{11.4pt}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Schedule & MAE & Agree & Identical & Within & Accuracy & Solved\\\midrule
+\tableinput tables/dresults.tex
+\bottomrule\end{tabular*}}
+\note{Fixed by calibration and Adaptive use only information available before each choice. Hindsight minimizes trajectory MAE separately for each test history. It is unavailable in deployment.}
+\end{exhibit}
+The choice of objective changes the answer. Early precision reduced average error relative to six bits, yet only 137 histories stayed inside 0.05 on every probe, versus 218 with six bits. The early schedule also produced fewer fully identical traces. Its mean error on the chain rose sharply at the fourth write. Reporting the average alone would hide these failures.
+
+\startpage
+\section{What a single restart misses}\label{sec:repeated}
+A last-only control keeps FP32 at the first four boundaries. Its final payload equals that of the corresponding constant-precision run. Its cumulative storage is higher. Comparing the last read isolates the consequence of the earlier lossy writes, including all decisions they changed along the way.
+
+\begin{exhibit}{Final probability MAE and number of trajectories matching all native decisions. Each task has 192 histories. Once compresses only at the last write. Every compresses at all five writes.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Last-read MAE} & \multicolumn{2}{c}{Identical trajectories}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Task & Bits & Once & Every & Once & Every\\\midrule
+\tableinput tables/dlast.tex
+\bottomrule\end{tabular*}
+\end{exhibit}
+
+In the six-bit walk, 47 histories diverged at least once. The first differing digit occurred on 15, 18, 9, 4 and 1 histories at successive writes. At the last read 34 histories were querying a different address from FP32. The final MAE was 3.53 times the last-only value. The analogous factor for the chain was 1.50. Repacking the same vector on its existing uniform grid can be nearly idempotent. Differences can instead enter through newly computed vectors or a changed input. These measurements do not identify independent noise at each write.
+
+\subsection{A change of 0.028 can reroute an entire walk}
+On GPT-Neo with IJKL and bits 0010, both runs first read K. FP32 gives digit one probability 0.4854, so it emits zero and moves to I. Eight-bit storage gives 0.5136, so it emits one and moves to J. The native digits are 00000. The compressed digits are 10101, the correct walk. The last probabilities are 0.0872 and 0.8918 for different addresses. This example has the largest eight-bit discrepancy and was selected after inspection. It shows why a large difference from the reference can accompany a correct answer.
+
+\subsection{Separating the effects of individual writes}
+\input{hybrid}

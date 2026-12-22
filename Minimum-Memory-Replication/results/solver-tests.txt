@@ -1,0 +1,6 @@
+Passed all 1099 labeled simple graphs through five vertices at two radii, 128 seeded tables and threshold tests.
+pilot PASS: 144 exact joint or single-format optima and 270 cache storage records
+gpt PASS: 144 exact joint or single-format optima and 270 cache storage records
+instruct PASS: 144 exact joint or single-format optima and 270 cache storage records
+base PASS: 144 exact joint or single-format optima and 270 cache storage records
+coder PASS: 144 exact joint or single-format optima and 270 cache storage records

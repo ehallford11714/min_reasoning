@@ -1,0 +1,20 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "torch": "2.7.1+cpu",
+  "threads": 5,
+  "python": "3.12.16",
+  "nparam": 494032768,
+  "files": {
+    "config.json": "b1e58593cd31852f7da5c2fc31ddf6135b9c066c0fd9177a4bbe95717083adff",
+    "model.safetensors": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "head_width": 64,
+  "pca_energy": {
+    "8": 0.891926386573184,
+    "16": 0.9803214641116322,
+    "32": 0.9981742861173885,
+    "64": 1.0
+  },
+  "fit_seconds": 82.82546820500102
+}

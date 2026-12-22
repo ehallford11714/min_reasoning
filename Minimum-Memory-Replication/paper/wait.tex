@@ -1,0 +1,21 @@
+\section{When should a model forget?}\label{sec:wait}
+A system can sometimes postpone an irreversible deletion until it learns what will be asked. This option has a price because the system must retain more memory while it waits. We use finite-horizon dynamic programming \cite{bellman}. The comparison is related to choosing whether another computation is worth its cost \cite{hay}.
+
+\subsection{A stopping rule with an explicit memory price}
+Fix a finite tree of possible observations. At node \(t\) let \(M_t\) be the minimum expected cost of committing immediately, and \(p_i\) the probabilities of the children \(i\). Waiting retains the full state for a price \(h_t\), then permits a fresh decision. A leaf requires commitment. Under a fixed action set and consistent conditional losses, \(G_t=M_t-\sum_i p_i M_i\ge0\) measures the value of the next observation alone. Write \(V_t\) for the least total expected cost under this stopping contract.
+
+\begin{thm}[Optimal time to forget]\label{thm:stop}
+Let \(U_t=M_t-V_t\) be the savings available through adaptive timing. It vanishes at every leaf. At each internal node,
+\[
+ \boxed{\quad U_t=\Big(G_t+\sum_i p_i U_i-h_t\Big)_+ .\quad}
+\]
+Waiting strictly improves on immediate deletion exactly when \(h_t<G_t+\sum_i p_iU_i\). An optimal deterministic policy exists.
+\end{thm}
+\begin{proof}
+Every policy either commits now or incurs the fee and follows one policy per child. Inductively the latter cost is at least \(h_t+\sum_i p_iV_i\), attained by following the child optima. Taking the smaller of this and \(M_t\) gives \(V_t\). Substitution proves the identity.
+\end{proof}
+
+For a constant price \(h\), a plan that waits at least once saves \(g\) in expected distortion before fees and buys \(s>0\) observations on average. It improves on the best immediate deletion if \(g/s>h\), and only then. The maximum ratio over the finite set of such plans is the marginal price above which the model should commit immediately. Equalities give indifference. This threshold depends on the information structure of the future.
+
+\subsection{Why looking only one step ahead can fail}
+Two actions guess a fair hidden bit and a mistake costs one. The first observation is an independent bit. The second reveals the answer. Each costs \(1/8\). Committing initially or after one observation gives error \(1/2\), so the first observation alone has zero decision value. Yet the child advantage is \(3/8\), and the root advantage is \(1/4\). Buying both observations costs \(1/4\) in total. This example requires the observations to arrive in sequence. If one can buy the last clue directly, the menu changes.

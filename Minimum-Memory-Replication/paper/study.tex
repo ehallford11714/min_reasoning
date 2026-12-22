@@ -1,0 +1,78 @@
+\section{Related work on representation and memory}
+\subsection{Coding and prediction}
+Doshi et al.\ encode functions using characteristic graphs \cite{doshi}. Basu, Seo and Varshney study functional compression under maximal distortion by grouping source symbols whose output sets have admissible enclosing balls \cite{basu}. For a scalar output, intervals that intersect pairwise have a common point. This is the reason an ordinary graph suffices in Theorem~\ref{thm:static}. The setting here is a single finite table with a deterministic guarantee at every cell. We do not estimate an asymptotic rate or a population entropy.
+
+When the future question is a word, the row of responses resembles a predictive representation of state \cite{littman}. Classical work on incompletely specified sequential machines uses closed covers \cite{paull}. Combinatorial filter reduction likewise studies the state needed for a prescribed set of downstream decisions \cite{zhang}. Theorem~\ref{thm:online} gives this construction for a common scalar tolerance over all initial histories and words. The matching example in Theorem~\ref{thm:cycle} adds an offline comparison to a known automata obstruction.
+
+\subsection{Transformer memory}
+Haris and Onak give worst-case space bounds for autoregressive attention without strong structure \cite{haris}. Wang considers pointer chasing with explicit assumptions on cache controllers and depth \cite{wang}. Haverbeck et al.\ analyze minimax risk and the role of future queries in cache approximation \cite{risk}. Their resource units and error criteria differ from the bit cost of reproducing a specified binary response table.
+
+KVzip uses reconstruction to rank key--value pairs for reuse across queries \cite{kvzip}. Cartridges optimizes a compact cache from synthetic interactions \cite{cartridges}. Corallo et al.\ use task information to guide compression \cite{corallo}. Eigen Attention works in lower-dimensional attention spaces \cite{eigen}. KIVI uses asymmetric quantization for keys and values \cite{kivi}. The weighted factorization of Hsu et al.\ provides precedent for weighting approximation error by sensitivity \cite{hsu}.
+
+\subsection{Scope of the contribution}
+We put static prediction, representative replay and online execution on the same response table, with explicit assumptions about side information. The accompanying Lean development proves the finite-state results. We then solve the small finite problems exactly and compare them with byte counts from live cache interventions. The response-weighted transform below is an experimental implementation of the intuition that some directions matter more to a particular observer. Its performance is an empirical question. We make no priority claim for graph coloring, closed covers, period lower bounds or weighted low-rank approximation.
+\startpage
+\section{Methodology for a single restart}
+\subsection{Models and split}
+We explored four prompt formats on Pythia-70M. We then fixed the protocol before measuring responses on four additional public checkpoints. The test weights differ from those listed in the prior monograph. Some families overlap. The protocol file records the design internally and was not registered externally. No weight was updated. A separate calibration set was passed through each checkpoint to fit transformations in its own coordinates. Thus the method transfers across checkpoints, while the fitted matrices are model-specific.
+
+\begin{exhibit}{Frozen checkpoints. Parameters include embeddings. Revisions identify the downloaded model snapshots on Hugging Face \cite{cards}.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Checkpoint & Parameters & Layers & KV heads & Revision prefix\\\midrule
+Pythia-70M (pilot) & 70.4M &6 &8&\texttt{a39f36b100}\\
+GPT-2 &124.4M&12&12&\texttt{607a30d783}\\
+SmolLM-135M-Instruct &134.5M&30&3&\texttt{b5f4b394ab}\\
+SmolLM2-135M base &134.5M&30&3&\texttt{93efa2f097}\\
+Qwen2.5-Coder-0.5B-Instruct &494.0M&24&2&\texttt{ea3f2471cf}\\
+\bottomrule
+\end{tabular*}
+\note{All cache vectors have 64 coordinates per head. We shorten the last three names to SmolLM-I, SmolLM2 and Qwen-Coder. GPT-2 carries the MIT license and the other four cards indicate Apache 2.0.}
+\end{exhibit}
+\subsection{Task generator}
+A direct prefix lists four assignments such as \texttt{E=0}, \texttt{F=1}, \texttt{G=1}, \texttt{H=0}, each followed by a newline. The repeated condition keeps the same length but uses \((a,b,a,b)\). The alias condition appends four lines assigning W, X, Y and Z to a fixed permutation of the first four names. For example, \texttt{W = G} makes the correct response to \texttt{W=} the bit of G. This construction tests a two-link association. A model might exploit a shortcut, so success alone does not establish how it reasoned.
+
+All source patterns occur, giving 16, 4 and 16 rows. Each row receives four questions. Calibration uses ABCD with a plain suffix such as \texttt{A=}. Testing uses EFGH, IJKL, MNOP and QRST, distinct permutations and both plain and comment forms (\texttt{E=} or \texttt{\# E=}). Alias names stay fixed. We score \(4\times 2\times 36\times4=1{,}152\) test decisions per model and method. The repeated rows are intentionally a subset of the direct inputs. These are enumerated conditions, not independent statistical replicates.
+
+A question asks for a completion after the equals sign. We use \(p=\exp(z_1)/(\exp(z_1)+\exp(z_0))\) on the two digit logits and choose one only if \(p>1/2\). We never generate a chain of thought. The result measures conditional binary preference, even if another token has the largest full-vocabulary probability.
+
+\startpage
+\section{Compression methods and evaluation}
+\subsection{The intervention}
+We prefill a 16- or 32-token prefix in float32. An encoder packs every layer's keys and values before the test query is supplied. The restart function receives the method, its fixed transforms, the payload, the public original length and the suffix. It gets no original cache, prefix tokens, reference response, example identifier or label. Separate benchmark arms can coexist in host memory. Only the arm under test reaches the decoder. We explicitly supply the original suffix positions, including after eviction. We compare the native restart against an uncut forward pass on calibration and the first test layout.
+
+\subsection{Three transformations at matched rank}
+Fit separate maps by layer, key or value, and KV head. Stack calibration vectors as centered rows of \(X\) with mean \(\mu\). Random projection uses a seeded orthogonal frame. PCA uses the top eigenvectors of \(X^\top X\). Both store \((x-\mu)U_r\) and reconstruct with \(U_r^\top\) and the mean.
+
+For the response-weighted method (Shade), let \(g\) be the column gradient of the model's binary probability with respect to a cached vector. Average across calibration prefixes, positions and plain questions, counting each vector occurrence once per question. Define
+\begin{equation}
+ F=\mathbb E[gg^\top],\qquad W=\left(F+0.01\max\{\operatorname{tr}(F)/64,10^{-30}\}I\right)^{1/2}.
+\end{equation}
+Let \(V_r\) contain the leading right singular directions of \(XW\). Encode and decode a row by
+\begin{equation}
+ z=(x-\mu)WV_r,\qquad \hat{x}=\mu+zV_r^\top W^{-1}.
+\end{equation}
+This applies truncated SVD in coordinates where the squared norm of a perturbation is its mean squared linear response plus a ridge penalty. The gradient distribution is pooled. The surrogate ignores correlations between errors at different positions and nonlinear changes in later layers. It supplies no guarantee on the actual decoder. All three methods store 8, 16 or 32 float32 coordinates per 64-vector.
+
+\subsection{Controls}
+We retain a full cache, no prefix, a float16 copy or packed 4- and 8-bit affine quantization with a float32 minimum and scale per 64-vector. The last two occupy 40 and 72 bytes per vector. These are simple baselines, distinct from KIVI. We also retain the last half or quarter of tokens, or the corresponding top fraction by maximum attention while teacher-forcing repetition of the prefix. The latter aggregates across prediction positions and query heads in each KV group. It is a short-context adaptation of KVzip. The repeat instruction and extra forward pass occur only at encoding. Retained keys already contain their positional information. The original suffix offset is fixed by the public prefix length, so no position list is needed after packing.
+
+\startpage
+\section{Evaluation criteria and exact finite calculations}
+\subsection{Questions the analysis can answer}
+The main comparison is the paired change in mean absolute probability error (MAE) between Shade and PCA at rank 16. Each checkpoint contributes 1,152 paired decisions. We count both approaches on exactly the same suffixes and also inspect each layout, task and rendering. We report each checkpoint separately. Nested rows, shared questions and related models make an independent-trials interpretation misleading.
+
+The forecast chooses the smallest tested rank with plain calibration MAE at most 0.05, falling back to full rank 64. We compare this with a constant guess of 16 and the first tested PCA rank retaining 99\% of pooled calibration variance. Actual minima are measured over the entire test grid, without assuming monotonicity. Native rank 64 denotes identity. We also ask which actual payloads lose at most one percentage point of accuracy and which meet the stricter uniform probability tolerance of 0.05. Passing by mean error or accuracy carries no pointwise guarantee.
+
+\subsection{The finite problems}
+For each layout and family, take the matrix of native scores. Solve separately for the four plain questions, four comment questions and their union. The question-known budget equals the largest single-question bit cost because the reader and encoder may choose a separate code for each announced question. With the index hidden, a single assignment must work for all columns. At each tolerance in \(\{0.01,0.05,0.10,0.20\}\) we compute
+\begin{enumerate}[leftmargin=1.55em,itemsep=1pt,topsep=4pt]
+\item a minimum coloring by branching in descending order of color saturation, starting with a greedy clique, and
+\item a minimum set of representative rows by branch and bound on covering balls, removing dominated balls and bounding the work left by disjoint choices.
+\end{enumerate}
+The solver compares binary floating-point inputs as exact dyadic rationals. We check every returned assignment, midpoint, representative and bound in Eq.~\eqref{eq:sandwich}. A separate checker verifies joint and single-format optima using exact fractions, fixed-order coloring feasibility and dynamic programming for set cover. The primary solver also passed exhaustive graph tests through five vertices. These are exact optima for the recorded tables. Rounding or changing the model implementation can move an edge near a threshold.
+
+\subsection{Transfer check}
+In an additional descriptive analysis, we fit a representative library using the plain questions of each test layout. We assign each history to its closest selected row in maximum plain-score distance and reuse that assignment under the comment rendering. Because the study restarted every possible row, this operation can be evaluated by indexing its archived responses. The code has access to the original table during construction, including plain answers for every history. Its measured generalization is to another wording of the question. It is not a deployable encoder for novel histories.
+
+The public layout, family and question menu are shared metadata for each finite problem. Hypothetical per-row bit costs exclude building or storing the table. Our separate cache interventions charge every byte in the packed tensors, including quantization metadata.

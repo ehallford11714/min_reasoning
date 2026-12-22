@@ -1,0 +1,19 @@
+check PASS 1568 branch records
+distil PASS 6272 branch records
+distil PASS 58 median splits, 116 bin decisions, 1728 paths and 8640 steps with all metrics
+distil chain ABCD policies=20736 minimizers=256 trees=1/841 fit=0.00515361443977 min=0.00515361443977 gap=0 optimal=True
+distil walk ABCD policies=20736 minimizers=576 trees=1/841 fit=0.00150480422017 min=0.00150480422017 gap=0 optimal=True
+neo PASS 6272 branch records
+neo PASS 58 median splits, 116 bin decisions, 1728 paths and 8640 steps with all metrics
+neo chain ABCD policies=20736 minimizers=64 trees=1/841 fit=0.0281192286871 min=0.0281192286871 gap=0 optimal=True
+neo walk ABCD policies=20736 minimizers=256 trees=1/841 fit=0.0657693326706 min=0.0657693326706 gap=0 optimal=True
+smol PASS 6272 branch records
+smol PASS 58 median splits, 116 bin decisions, 1728 paths and 8640 steps with all metrics
+smol chain ABCD policies=20736 minimizers=64 trees=1/841 fit=0.0129022853449 min=0.0129022853449 gap=0 optimal=True
+smol walk ABCD policies=20736 minimizers=256 trees=1/841 fit=0.0230882822536 min=0.0230882822536 gap=0 optimal=True
+qbase PASS 6272 branch records
+qbase PASS 58 median splits, 116 bin decisions, 1728 paths and 8640 steps with all metrics
+qbase chain ABCD policies=20736 minimizers=64 trees=1/841 fit=0.0562218405306 min=0.0562218405306 gap=0 optimal=True
+qbase walk ABCD policies=20736 minimizers=576 trees=1/841 fit=0.0552780984435 min=0.0552780984435 gap=0 optimal=True
+PASS 48 nested schedules, 240 exact cut costs.
+PASS minimum (3, 1, 1), total 5. A two-bit start costs at least 6.

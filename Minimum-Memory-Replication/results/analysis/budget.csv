@@ -1,0 +1,26 @@
+model,criterion,min_frac,methods
+pilot,acc_pass,0.5,half
+pilot,acc_close,0.5,half
+pilot,mean_pass,0.5,half
+pilot,uniform_pass,1.0,native
+pilot,both,0.5,half
+gpt,acc_pass,0.15625,quant4
+gpt,acc_close,0.15625,quant4
+gpt,mean_pass,0.15625,quant4
+gpt,uniform_pass,0.28125,quant8
+gpt,both,0.15625,quant4
+instruct,acc_pass,0.125,pca8 shade8
+instruct,acc_close,0.125,pca8
+instruct,mean_pass,0.28125,quant8
+instruct,uniform_pass,0.28125,quant8
+instruct,both,0.28125,quant8
+base,acc_pass,0.125,pca8 shade8
+base,acc_close,0.28125,quant8
+base,mean_pass,0.28125,quant8
+base,uniform_pass,0.28125,quant8
+base,both,0.28125,quant8
+coder,acc_pass,0.28125,quant8
+coder,acc_close,0.28125,quant8
+coder,mean_pass,0.28125,quant8
+coder,uniform_pass,0.28125,quant8
+coder,both,0.28125,quant8
